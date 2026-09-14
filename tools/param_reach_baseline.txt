@@ -1,0 +1,3 @@
+# Endpoint parameters no MCP tool currently sends - see param_reach.py.
+# Accepted backlog. Only ADDITIONS to this list fail the check.
+# Regenerate deliberately with: python tools/param_reach.py --update-baseline

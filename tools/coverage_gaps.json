@@ -1,0 +1,2105 @@
+{
+ "uncovered": [
+  "kr_analyze_ubergraph",
+  "kr_batch_reconstruct",
+  "kr_classify_drift",
+  "kr_disassemble_function",
+  "kr_drift_census",
+  "kr_dump_blueprint",
+  "kr_list_cooked_blueprints",
+  "kr_list_events",
+  "kr_pin_type_from_property",
+  "kr_reconstruct_request",
+  "kr_reconstruct_status",
+  "kr_verify_fidelity",
+  "save_dirty_packages",
+  "save_level_as"
+ ],
+ "dynamicallyCovered": [
+  "add_get_array_item",
+  "add_self"
+ ],
+ "covered": {
+  "add_actor_to_data_layer": [
+   "test_data_layer_writes.py"
+  ],
+  "add_anim_curve": [
+   "test_anim_curve.py"
+  ],
+  "add_anim_node": [
+   "test_anim_nodes.py",
+   "test_anim_state.py"
+  ],
+  "add_anim_notify": [
+   "test_anim_notify.py"
+  ],
+  "add_anim_notify_track": [
+   "test_anim_notify.py"
+  ],
+  "add_anim_state": [
+   "test_anim_state.py"
+  ],
+  "add_bind_dispatcher": [
+   "test_create_event.py",
+   "test_dispatcher_ops.py",
+   "test_macro_dispatch.py"
+  ],
+  "add_blackboard_key": [
+   "test_node_spawns.py"
+  ],
+  "add_branch": [
+   "test_anim_nodes.py",
+   "test_confirm_gated.py",
+   "test_find_and_move.py",
+   "test_node_spawns.py",
+   "test_undo_integrity.py"
+  ],
+  "add_break_struct": [
+   "test_node_spawns.py"
+  ],
+  "add_call_dispatcher": [
+   "test_components_dispatchers.py",
+   "test_dispatcher_ops.py"
+  ],
+  "add_cast": [
+   "test_node_spawns.py",
+   "test_pins.py",
+   "test_uncovered_reads5.py"
+  ],
+  "add_class_cast": [
+   "test_node_spawns.py"
+  ],
+  "add_comment": [
+   "test_node_state.py",
+   "test_undo_integrity.py"
+  ],
+  "add_component": [
+   "test_ability_system.py",
+   "test_collision.py",
+   "test_components_dispatchers.py",
+   "test_confirm_gated.py",
+   "test_idempotence.py",
+   "test_inherited_components.py",
+   "test_instance_components.py",
+   "test_node_spawns.py",
+   "test_spline_landscape.py",
+   "test_uncovered_reads3.py",
+   "test_uncovered_reads5.py",
+   "test_uncovered_reads8.py",
+   "test_undo_integrity.py"
+  ],
+  "add_component_bound_event": [
+   "test_node_spawns.py",
+   "test_uncovered_reads3.py"
+  ],
+  "add_create_event": [
+   "test_create_event.py"
+  ],
+  "add_create_widget": [
+   "test_node_spawns.py"
+  ],
+  "add_custom_event": [
+   "test_find_and_move.py",
+   "test_node_spawns.py",
+   "test_pinlifetime.py"
+  ],
+  "add_enhanced_input_action": [
+   "test_node_spawns.py"
+  ],
+  "add_enum_literal": [
+   "test_audit_fixes.py"
+  ],
+  "add_enum_value": [
+   "test_confirm_gated.py",
+   "test_enum_edit.py",
+   "test_enums.py",
+   "test_factory_init.py"
+  ],
+  "add_event_dispatcher": [
+   "test_components_dispatchers.py",
+   "test_create_event.py",
+   "test_dispatcher_ops.py",
+   "test_idempotence.py",
+   "test_macro_dispatch.py"
+  ],
+  "add_foliage_instances": [
+   "test_foliage_modes.py",
+   "test_foliage_removal.py"
+  ],
+  "add_format_text": [
+   "test_node_spawns.py"
+  ],
+  "add_function_call": [
+   "test_add_k2_node.py",
+   "test_array_wildcard_durability.py",
+   "test_find_and_move.py",
+   "test_graph_patch.py",
+   "test_node_state.py",
+   "test_pinlifetime.py",
+   "test_pins.py",
+   "test_reroute.py",
+   "test_rollback_real.py",
+   "test_selfpin.py",
+   "test_undo_integrity.py",
+   "test_v3_apply.py"
+  ],
+  "add_game_framework_component_request": [
+   "test_game_framework.py"
+  ],
+  "add_game_framework_receiver": [
+   "test_game_framework.py"
+  ],
+  "add_gameplay_effect_modifier": [
+   "test_uncovered_reads7.py"
+  ],
+  "add_gameplay_tag": [
+   "test_gameplay_tag_authoring.py"
+  ],
+  "add_get_data_table_row": [
+   "test_node_spawns.py"
+  ],
+  "add_get_subsystem": [
+   "test_node_spawns.py"
+  ],
+  "add_ik_goal": [
+   "test_ik_goals_solvers.py"
+  ],
+  "add_ik_retarget_chain": [
+   "test_ik_authoring.py",
+   "test_ik_goals_solvers.py",
+   "test_ik_rig.py"
+  ],
+  "add_ik_solver": [
+   "test_ik_goals_solvers.py",
+   "test_ik_rig.py"
+  ],
+  "add_interface": [
+   "test_interfaces.py",
+   "test_undo_integrity.py"
+  ],
+  "add_k2_node": [
+   "test_add_k2_node.py",
+   "test_blueprint_breakpoint.py",
+   "test_blueprint_watch.py"
+  ],
+  "add_literal": [
+   "test_node_spawns.py"
+  ],
+  "add_macro_instance": [
+   "test_cooked_class_trap.py",
+   "test_macro_dispatch.py"
+  ],
+  "add_make_array": [
+   "test_pins.py"
+  ],
+  "add_make_map": [
+   "test_pins.py"
+  ],
+  "add_make_set": [
+   "test_pins.py"
+  ],
+  "add_make_struct": [
+   "test_node_spawns.py"
+  ],
+  "add_material_expression": [
+   "test_delete_blockers.py",
+   "test_landscape_layer_register.py",
+   "test_material_graph.py"
+  ],
+  "add_mvvm_binding": [
+   "test_mvvm.py"
+  ],
+  "add_mvvm_viewmodel": [
+   "test_mvvm.py"
+  ],
+  "add_nav_volume": [
+   "test_uncovered_reads7.py"
+  ],
+  "add_niagara_emitter": [
+   "test_niagara_add_remove.py"
+  ],
+  "add_node_pin": [
+   "test_pins.py"
+  ],
+  "add_override_event": [
+   "test_graph_patch.py",
+   "test_uncovered_reads6.py"
+  ],
+  "add_parent_call": [
+   "test_node_spawns.py"
+  ],
+  "add_pcg_node": [
+   "test_pcg_authoring.py"
+  ],
+  "add_physics_body": [
+   "test_physics_asset.py"
+  ],
+  "add_physics_constraint": [
+   "test_physics_asset.py"
+  ],
+  "add_pin": [
+   "test_pinlifetime.py"
+  ],
+  "add_reroute": [
+   "test_reroute.py"
+  ],
+  "add_sequence": [
+   "test_pins.py"
+  ],
+  "add_sequence_possessable": [
+   "test_sequence_keys.py",
+   "test_sequencer_authoring.py",
+   "test_uncovered_reads8.py"
+  ],
+  "add_sequence_section": [
+   "test_sequence_keys.py"
+  ],
+  "add_sequence_track": [
+   "test_sequence_keys.py",
+   "test_sequencer_authoring.py"
+  ],
+  "add_simplified_collision": [
+   "test_simplified_collision_guard.py"
+  ],
+  "add_socket": [
+   "test_socket_authoring.py"
+  ],
+  "add_spawn_actor": [
+   "test_uncovered_reads7.py"
+  ],
+  "add_struct_member": [
+   "test_create_struct_init.py",
+   "test_node_spawns.py",
+   "test_structs.py",
+   "test_unchecked_returns.py"
+  ],
+  "add_sublevel": [
+   "test_uncovered_reads7.py"
+  ],
+  "add_switch_enum": [
+   "test_node_spawns.py"
+  ],
+  "add_switch_int": [
+   "test_node_spawns.py"
+  ],
+  "add_switch_name": [
+   "test_node_spawns.py"
+  ],
+  "add_switch_string": [
+   "test_node_spawns.py"
+  ],
+  "add_sync_marker": [
+   "test_sync_markers.py"
+  ],
+  "add_timeline": [
+   "test_report_intake.py",
+   "test_timeline.py"
+  ],
+  "add_to_collection": [
+   "test_collections.py"
+  ],
+  "add_tree_widget": [
+   "test_mvvm.py",
+   "test_node_spawns.py",
+   "test_rename_widget.py",
+   "test_uncovered_reads5.py",
+   "test_uncovered_reads6.py",
+   "test_uncovered_reads8.py",
+   "test_widget_anim_recreate.py",
+   "test_widget_animation_props.py",
+   "test_widget_animation_track.py",
+   "test_widget_transform_channels.py",
+   "test_widget_tree.py"
+  ],
+  "add_variable": [
+   "test_array_wildcard_durability.py",
+   "test_confirm_gated.py",
+   "test_edit_container.py",
+   "test_graph_patch.py",
+   "test_idempotence.py",
+   "test_modal_hazards.py",
+   "test_mvvm.py",
+   "test_node_spawns.py",
+   "test_pins.py",
+   "test_rollback_real.py",
+   "test_selfpin.py",
+   "test_transactions.py",
+   "test_uncovered_reads5.py",
+   "test_uncovered_reads6.py",
+   "test_undo_integrity.py",
+   "test_v3_apply.py"
+  ],
+  "add_variable_get": [
+   "test_array_wildcard_durability.py",
+   "test_confirm_gated.py",
+   "test_graph_patch.py",
+   "test_modal_hazards.py",
+   "test_node_spawns.py",
+   "test_pins.py",
+   "test_rollback_real.py",
+   "test_selfpin.py",
+   "test_uncovered_reads6.py",
+   "test_v3_apply.py"
+  ],
+  "add_variable_set": [
+   "test_confirm_gated.py",
+   "test_modal_hazards.py",
+   "test_node_spawns.py",
+   "test_pins.py"
+  ],
+  "add_virtual_bone": [
+   "test_virtual_bone_authoring.py"
+  ],
+  "add_widget_animation": [
+   "test_rename_widget.py",
+   "test_widget_anim_recreate.py",
+   "test_widget_animation.py",
+   "test_widget_animation_props.py",
+   "test_widget_animation_track.py",
+   "test_widget_transform_channels.py"
+  ],
+  "add_widget_animation_track": [
+   "test_rename_widget.py",
+   "test_widget_anim_recreate.py",
+   "test_widget_animation_props.py",
+   "test_widget_animation_track.py",
+   "test_widget_transform_channels.py"
+  ],
+  "add_widget_binding": [
+   "test_node_spawns.py",
+   "test_uncovered_reads6.py"
+  ],
+  "analyze_skeletal_split": [
+   "test_find_tools.py"
+  ],
+  "apply_graph_patch": [
+   "test_audit_fixes.py",
+   "test_graph_patch.py",
+   "test_rollback_real.py",
+   "test_selfpin.py",
+   "test_undo_integrity.py",
+   "test_v3_apply.py"
+  ],
+  "apply_level_snapshot": [
+   "test_levelsnapshots.py"
+  ],
+  "apply_spline_to_landscape": [
+   "test_spline_landscape.py"
+  ],
+  "attach_actor": [
+   "test_attach_actor.py",
+   "test_group_actors.py"
+  ],
+  "audit_unused": [
+   "test_audit_fixes.py"
+  ],
+  "audition_sound": [
+   "test_audio_nav.py"
+  ],
+  "auto_map_retarget_chains": [
+   "test_ik_authoring.py"
+  ],
+  "backup_blueprint": [
+   "test_uncovered_reads5.py"
+  ],
+  "batch": [
+   "test_modal_hazards.py",
+   "test_safety_gate.py"
+  ],
+  "bind_landscape_rvt": [
+   "test_uncovered_reads7.py"
+  ],
+  "blueprint_breakpoint": [
+   "test_blueprint_breakpoint.py"
+  ],
+  "blueprint_inheritance_tree": [
+   "test_uncovered_reads3.py"
+  ],
+  "blueprint_watch": [
+   "test_blueprint_watch.py"
+  ],
+  "break_level_instance": [
+   "test_level_instances.py"
+  ],
+  "build_navmesh": [
+   "test_safety_gate.py"
+  ],
+  "capture_camera": [
+   "test_capture_viewport.py"
+  ],
+  "capture_viewport": [
+   "test_capture_viewport.py"
+  ],
+  "check_consolidate_assets": [
+   "test_consolidate.py"
+  ],
+  "check_overlaps": [
+   "test_audit_fixes.py"
+  ],
+  "close_asset_editors": [
+   "test_uncovered_reads5.py"
+  ],
+  "compile": [
+   "test_ability_system.py",
+   "test_add_k2_node.py",
+   "test_array_wildcard_durability.py",
+   "test_audit_fixes.py",
+   "test_components_dispatchers.py",
+   "test_confirm_gated.py",
+   "test_create_event.py",
+   "test_create_macro.py",
+   "test_dispatcher_ops.py",
+   "test_edit_container.py",
+   "test_find_and_move.py",
+   "test_function_flags.py",
+   "test_graph_patch.py",
+   "test_idempotence.py",
+   "test_inherited_components.py",
+   "test_interfaces.py",
+   "test_macro_dispatch.py",
+   "test_material_statistics.py",
+   "test_modal_hazards.py",
+   "test_mvvm.py",
+   "test_node_spawns.py",
+   "test_node_state.py",
+   "test_pinlifetime.py",
+   "test_pins.py",
+   "test_recipes.py",
+   "test_rename_widget.py",
+   "test_report_intake.py",
+   "test_reroute.py",
+   "test_rollback_real.py",
+   "test_selfpin.py",
+   "test_spline_landscape.py",
+   "test_timeline.py",
+   "test_uncovered_reads3.py",
+   "test_uncovered_reads5.py",
+   "test_uncovered_reads6.py",
+   "test_uncovered_reads8.py",
+   "test_undo_integrity.py",
+   "test_v3_apply.py",
+   "test_widget_anim_recreate.py",
+   "test_widget_animation.py",
+   "test_widget_animation_props.py",
+   "test_widget_animation_track.py",
+   "test_widget_bindings.py",
+   "test_widget_tree.py"
+  ],
+  "connect_material_expressions": [
+   "test_material_graph.py"
+  ],
+  "connect_material_property": [
+   "test_delete_blockers.py",
+   "test_landscape_layer_register.py",
+   "test_material_graph.py"
+  ],
+  "connect_pcg_nodes": [
+   "test_pcg_authoring.py"
+  ],
+  "connect_pins": [
+   "test_anim_nodes.py",
+   "test_anim_state.py",
+   "test_array_wildcard_durability.py",
+   "test_audit_fixes.py",
+   "test_graph_patch.py",
+   "test_node_state.py",
+   "test_pinlifetime.py",
+   "test_pins.py",
+   "test_reroute.py",
+   "test_rollback_real.py",
+   "test_selfpin.py",
+   "test_undo_integrity.py",
+   "test_v3_apply.py"
+  ],
+  "consolidate_assets": [
+   "test_consolidate.py"
+  ],
+  "create_asset": [
+   "test_create_asset.py",
+   "test_create_struct_init.py",
+   "test_enum_edit.py",
+   "test_factory_init.py",
+   "test_foliage_removal.py",
+   "test_ik_authoring.py",
+   "test_ik_goals_solvers.py",
+   "test_ik_rig.py",
+   "test_input_mapping.py",
+   "test_niagara_add_remove.py",
+   "test_niagara_set_user_param.py",
+   "test_node_spawns.py",
+   "test_pcg_authoring.py",
+   "test_physics_asset.py",
+   "test_ported_anim.py",
+   "test_run_retarget.py",
+   "test_sequence_keys.py",
+   "test_sequencer_authoring.py",
+   "test_textures.py",
+   "test_uncovered_reads8.py"
+  ],
+  "create_blueprint": [
+   "test_ability_system.py",
+   "test_add_k2_node.py",
+   "test_anim_nodes.py",
+   "test_anim_state.py",
+   "test_array_wildcard_durability.py",
+   "test_audit_fixes.py",
+   "test_blueprint_breakpoint.py",
+   "test_blueprint_watch.py",
+   "test_collision.py",
+   "test_components_dispatchers.py",
+   "test_confirm_gated.py",
+   "test_cooked_class_trap.py",
+   "test_create_event.py",
+   "test_create_macro.py",
+   "test_dispatcher_ops.py",
+   "test_duplicate_cooked_guard.py",
+   "test_edit_container.py",
+   "test_find_and_move.py",
+   "test_function_flags.py",
+   "test_fuzz_detector.py",
+   "test_graph_patch.py",
+   "test_idempotence.py",
+   "test_inherited_components.py",
+   "test_interfaces.py",
+   "test_macro_dispatch.py",
+   "test_modal_guard.py",
+   "test_modal_hazards.py",
+   "test_mvvm.py",
+   "test_node_spawns.py",
+   "test_node_state.py",
+   "test_pinlifetime.py",
+   "test_pins.py",
+   "test_recipes.py",
+   "test_rename_widget.py",
+   "test_reroute.py",
+   "test_rollback_real.py",
+   "test_selfpin.py",
+   "test_spline_landscape.py",
+   "test_timeline.py",
+   "test_transactions.py",
+   "test_uncovered_reads3.py",
+   "test_uncovered_reads5.py",
+   "test_uncovered_reads6.py",
+   "test_uncovered_reads7.py",
+   "test_uncovered_reads8.py",
+   "test_undo_integrity.py",
+   "test_v3_apply.py",
+   "test_widget_anim_recreate.py",
+   "test_widget_animation.py",
+   "test_widget_animation_props.py",
+   "test_widget_animation_track.py",
+   "test_widget_transform_channels.py",
+   "test_widget_tree.py"
+  ],
+  "create_collection": [
+   "test_blender_refusals.py",
+   "test_collections.py"
+  ],
+  "create_data_layer": [
+   "test_uncovered_reads5.py"
+  ],
+  "create_datatable": [
+   "test_confirm_gated.py",
+   "test_datatables.py"
+  ],
+  "create_editable_child": [
+   "test_cooked_class_trap.py"
+  ],
+  "create_enum": [
+   "test_confirm_gated.py",
+   "test_enums.py"
+  ],
+  "create_function": [
+   "test_confirm_gated.py",
+   "test_create_event.py",
+   "test_create_macro.py",
+   "test_find_and_move.py",
+   "test_function_flags.py",
+   "test_idempotence.py",
+   "test_interfaces.py",
+   "test_modal_hazards.py",
+   "test_pinlifetime.py",
+   "test_uncovered_reads5.py",
+   "test_undo_integrity.py"
+  ],
+  "create_landscape": [
+   "test_delete_blockers.py",
+   "test_landscape_heightmap.py",
+   "test_landscape_info.py",
+   "test_landscape_layer_register.py",
+   "test_uncovered_reads6.py",
+   "test_uncovered_reads7.py"
+  ],
+  "create_level_snapshot": [
+   "test_levelsnapshots.py"
+  ],
+  "create_macro": [
+   "test_create_macro.py"
+  ],
+  "create_material": [
+   "test_blender_material.py",
+   "test_bulk_rename.py",
+   "test_delete_blockers.py",
+   "test_landscape_layer_register.py",
+   "test_material_graph.py",
+   "test_material_layers.py"
+  ],
+  "create_material_function": [
+   "test_uncovered_reads5.py"
+  ],
+  "create_material_instance": [
+   "test_bulk_rename.py",
+   "test_delete_blockers.py",
+   "test_material_layers.py",
+   "test_material_undo.py",
+   "test_material_write.py"
+  ],
+  "create_mesh_boolean": [
+   "test_mesh_boolean.py"
+  ],
+  "create_metahuman_character": [
+   "test_uncovered_reads6.py"
+  ],
+  "create_procedural_mesh": [
+   "test_geometryscript.py",
+   "test_mesh_boolean.py"
+  ],
+  "create_struct": [
+   "test_create_struct_init.py",
+   "test_node_spawns.py",
+   "test_set_struct_member.py",
+   "test_structs.py",
+   "test_unchecked_returns.py"
+  ],
+  "create_water_body": [
+   "test_uncovered_reads.py",
+   "test_uncovered_reads7.py",
+   "test_water_zone.py"
+  ],
+  "create_water_zone": [
+   "test_water_zone.py"
+  ],
+  "delete_asset": [
+   "test_ability_system.py",
+   "test_add_k2_node.py",
+   "test_anim_state.py",
+   "test_array_wildcard_durability.py",
+   "test_audit_fixes.py",
+   "test_blend_profiles.py",
+   "test_blueprint_breakpoint.py",
+   "test_blueprint_watch.py",
+   "test_bulk_rename.py",
+   "test_collision.py",
+   "test_components_dispatchers.py",
+   "test_confirm_gated.py",
+   "test_create_event.py",
+   "test_create_macro.py",
+   "test_create_struct_init.py",
+   "test_delete_blockers.py",
+   "test_dispatcher_ops.py",
+   "test_duplicate_cooked_guard.py",
+   "test_enum_edit.py",
+   "test_enums.py",
+   "test_factory_init.py",
+   "test_find_and_move.py",
+   "test_foliage_removal.py",
+   "test_function_flags.py",
+   "test_generate_lods.py",
+   "test_geometryscript.py",
+   "test_graph_patch.py",
+   "test_inherited_components.py",
+   "test_input_mapping.py",
+   "test_interfaces.py",
+   "test_landscape_layer_register.py",
+   "test_levelsnapshots.py",
+   "test_macro_dispatch.py",
+   "test_material_graph.py",
+   "test_material_layers.py",
+   "test_material_undo.py",
+   "test_material_write.py",
+   "test_mesh_boolean.py",
+   "test_modal_guard.py",
+   "test_modal_hazards.py",
+   "test_niagara_add_remove.py",
+   "test_niagara_set_user_param.py",
+   "test_node_spawns.py",
+   "test_node_state.py",
+   "test_pcg_authoring.py",
+   "test_physics_asset.py",
+   "test_physics_primitive_collision.py",
+   "test_pinlifetime.py",
+   "test_pins.py",
+   "test_ported_anim.py",
+   "test_recipes.py",
+   "test_rename_widget.py",
+   "test_reroute.py",
+   "test_rollback_real.py",
+   "test_run_retarget.py",
+   "test_selfpin.py",
+   "test_sequence_keys.py",
+   "test_sequencer_authoring.py",
+   "test_set_struct_member.py",
+   "test_socket_authoring.py",
+   "test_spline_landscape.py",
+   "test_textures.py",
+   "test_thumbnails.py",
+   "test_uncovered_reads3.py",
+   "test_uncovered_reads5.py",
+   "test_uncovered_reads6.py",
+   "test_uncovered_reads7.py",
+   "test_uncovered_reads8.py",
+   "test_v3_apply.py",
+   "test_virtual_bone_authoring.py",
+   "test_widget_anim_recreate.py",
+   "test_widget_animation.py",
+   "test_widget_animation_props.py",
+   "test_widget_animation_track.py",
+   "test_widget_transform_channels.py"
+  ],
+  "delete_datatable_rows": [
+   "test_confirm_gated.py",
+   "test_datatables.py"
+  ],
+  "delete_level_actor": [
+   "test_group_actors.py",
+   "test_perf_stats.py",
+   "test_uncovered_reads7.py",
+   "test_unknown_endpoint.py"
+  ],
+  "delete_material_expression": [
+   "test_material_graph.py"
+  ],
+  "describe_ability_system": [
+   "test_ability_system.py"
+  ],
+  "describe_animation": [
+   "test_anim_curve.py",
+   "test_anim_notify.py",
+   "test_sync_markers.py",
+   "test_uncovered_reads4.py"
+  ],
+  "describe_behavior_tree": [
+   "test_sockets_ai.py"
+  ],
+  "describe_class": [
+   "test_function_flags.py"
+  ],
+  "describe_collection": [
+   "test_collections.py"
+  ],
+  "describe_dynamic_mesh": [
+   "test_geometryscript.py"
+  ],
+  "describe_endpoint": [
+   "test_blend_profiles.py",
+   "test_bulk_rename.py",
+   "test_crash_journal.py",
+   "test_delete_blockers.py",
+   "test_graph_patch.py",
+   "test_group_actors.py",
+   "test_landscape_layer_register.py",
+   "test_material_layers.py",
+   "test_node_spawns.py",
+   "test_safety_gate.py",
+   "test_staticmesh_write_guard.py",
+   "test_unknown_endpoint.py",
+   "test_viewport_bookmarks.py"
+  ],
+  "describe_game_feature_plugin": [
+   "test_game_features.py"
+  ],
+  "describe_gameplay_tag": [
+   "test_gameplay_tag_authoring.py",
+   "test_uncovered_reads.py"
+  ],
+  "describe_level_sequence": [
+   "test_sequencer.py",
+   "test_sequencer_authoring.py"
+  ],
+  "describe_level_snapshot": [
+   "test_levelsnapshots.py"
+  ],
+  "describe_live_widget": [
+   "test_pie_family.py",
+   "test_pie_idle.py"
+  ],
+  "describe_livelink_subject": [
+   "test_livelink.py"
+  ],
+  "describe_metasound": [
+   "test_metasound.py"
+  ],
+  "describe_mvvm_view": [
+   "test_mvvm.py"
+  ],
+  "describe_niagara_system": [
+   "test_create_asset.py",
+   "test_niagara.py"
+  ],
+  "describe_package": [
+   "test_fuzz_detector.py",
+   "test_modal_guard.py"
+  ],
+  "describe_pcg_graph": [
+   "test_pcg_authoring.py",
+   "test_uncovered_reads.py"
+  ],
+  "describe_physics_asset": [
+   "test_physics_asset.py",
+   "test_physics_primitive_collision.py"
+  ],
+  "describe_property": [
+   "test_uncovered_reads2.py"
+  ],
+  "describe_state_tree": [
+   "test_uncovered_reads.py"
+  ],
+  "describe_water_body": [
+   "test_uncovered_reads.py"
+  ],
+  "destroy_collection": [
+   "test_collections.py"
+  ],
+  "detach_actor": [
+   "test_attach_actor.py"
+  ],
+  "diagnose_landscape": [
+   "test_landscape_info.py"
+  ],
+  "diagnose_landscape_draws": [
+   "test_landscape_info.py"
+  ],
+  "diff_properties_vs_default": [
+   "test_uncovered_reads2.py"
+  ],
+  "disconnect_pcg_nodes": [
+   "test_pcg_authoring.py"
+  ],
+  "disconnect_pin": [
+   "test_pins.py"
+  ],
+  "draw_debug": [
+   "test_trace_debug.py"
+  ],
+  "duplicate_actors": [
+   "test_uncovered_reads5.py"
+  ],
+  "duplicate_asset": [
+   "test_blend_profiles.py",
+   "test_duplicate_cooked_guard.py",
+   "test_fuzz_detector.py",
+   "test_generate_lods.py",
+   "test_material_write.py",
+   "test_modal_guard.py",
+   "test_physics_primitive_collision.py",
+   "test_socket_authoring.py",
+   "test_virtual_bone_authoring.py"
+  ],
+  "duplicate_tree_widget": [
+   "test_widget_tree.py"
+  ],
+  "edit_container": [
+   "test_edit_container.py",
+   "test_socket_authoring.py"
+  ],
+  "edit_level_instance": [
+   "test_level_instances.py"
+  ],
+  "exec_console": [
+   "test_safety_gate.py"
+  ],
+  "export_asset": [
+   "test_safety_gate.py"
+  ],
+  "export_landscape_heightmap": [
+   "test_landscape_heightmap.py",
+   "test_project_paths.py",
+   "test_spline_landscape.py"
+  ],
+  "find_assets": [
+   "test_add_k2_node.py",
+   "test_anim_curve.py",
+   "test_anim_nodes.py",
+   "test_anim_notify.py",
+   "test_anim_state.py",
+   "test_asset_tags.py",
+   "test_audio_nav.py",
+   "test_blend_profiles.py",
+   "test_bulk_rename.py",
+   "test_collections.py",
+   "test_consolidate.py",
+   "test_cooked_class_trap.py",
+   "test_create_asset.py",
+   "test_create_event.py",
+   "test_create_macro.py",
+   "test_create_struct_init.py",
+   "test_datatables.py",
+   "test_delete_blockers.py",
+   "test_dependency_edges.py",
+   "test_dispatcher_ops.py",
+   "test_duplicate_cooked_guard.py",
+   "test_enum_edit.py",
+   "test_foliage_modes.py",
+   "test_generate_lods.py",
+   "test_geometryscript.py",
+   "test_ik_rig.py",
+   "test_input_mapping.py",
+   "test_landscape_layer_register.py",
+   "test_list_bones.py",
+   "test_material_graph.py",
+   "test_material_layers.py",
+   "test_material_params.py",
+   "test_material_statistics.py",
+   "test_material_write.py",
+   "test_metasound.py",
+   "test_niagara.py",
+   "test_niagara_add_remove.py",
+   "test_niagara_emitter.py",
+   "test_niagara_params.py",
+   "test_niagara_set_user_param.py",
+   "test_niagara_user_params.py",
+   "test_node_spawns.py",
+   "test_node_state.py",
+   "test_physics_asset.py",
+   "test_physics_primitive_collision.py",
+   "test_ported_anim.py",
+   "test_run_retarget.py",
+   "test_set_struct_member.py",
+   "test_simplified_collision_guard.py",
+   "test_socket_authoring.py",
+   "test_sockets_ai.py",
+   "test_source_control.py",
+   "test_staticmesh_write_guard.py",
+   "test_structs.py",
+   "test_textures.py",
+   "test_thumbnails.py",
+   "test_uncovered_reads.py",
+   "test_uncovered_reads2.py",
+   "test_uncovered_reads3.py",
+   "test_uncovered_reads4.py",
+   "test_uncovered_reads5.py",
+   "test_uncovered_reads6.py",
+   "test_uncovered_reads7.py",
+   "test_uncovered_reads8.py",
+   "test_virtual_bone_authoring.py",
+   "test_widget_bindings.py"
+  ],
+  "find_nodes": [
+   "test_anim_nodes.py",
+   "test_find_and_move.py"
+  ],
+  "fix_up_redirectors": [
+   "test_modal_guard.py"
+  ],
+  "fixup_redirectors": [
+   "test_redirectors.py"
+  ],
+  "focus_viewport": [
+   "test_uncovered_reads3.py"
+  ],
+  "generate_lods": [
+   "test_generate_lods.py"
+  ],
+  "get_actor_bounds": [
+   "test_uncovered_reads2.py"
+  ],
+  "get_asset_tags": [
+   "test_asset_tags.py",
+   "test_staticmesh_write_guard.py"
+  ],
+  "get_collision": [
+   "test_uncovered_reads4.py"
+  ],
+  "get_cvar": [
+   "test_uncovered_reads2.py"
+  ],
+  "get_datatable_row": [
+   "test_datatables.py"
+  ],
+  "get_dependencies": [
+   "test_dependency_edges.py",
+   "test_uncovered_reads2.py"
+  ],
+  "get_inherited_component": [
+   "test_inherited_components.py"
+  ],
+  "get_level_actor": [
+   "test_attach_actor.py",
+   "test_snap_ground.py"
+  ],
+  "get_level_blueprint": [
+   "test_level_blueprint.py"
+  ],
+  "get_node": [
+   "test_anim_nodes.py",
+   "test_array_wildcard_durability.py",
+   "test_confirm_gated.py",
+   "test_find_and_move.py",
+   "test_graph_patch.py",
+   "test_macro_dispatch.py",
+   "test_modal_hazards.py",
+   "test_node_spawns.py",
+   "test_pinlifetime.py",
+   "test_pins.py",
+   "test_reroute.py",
+   "test_rollback_real.py",
+   "test_selfpin.py",
+   "test_timeline.py",
+   "test_uncovered_reads5.py",
+   "test_uncovered_reads7.py",
+   "test_undo_integrity.py",
+   "test_v3_apply.py"
+  ],
+  "get_perf_stats": [
+   "test_perf_stats.py"
+  ],
+  "get_property": [
+   "test_ability_system.py",
+   "test_collision.py",
+   "test_components_dispatchers.py",
+   "test_landscape_info.py",
+   "test_niagara_params.py",
+   "test_pcg_authoring.py",
+   "test_physics_asset.py",
+   "test_settings_config.py",
+   "test_spline_landscape.py",
+   "test_staticmesh_write_guard.py",
+   "test_timeline.py",
+   "test_uncovered_reads5.py"
+  ],
+  "get_referencers": [
+   "test_dependency_edges.py",
+   "test_fuzz_detector.py"
+  ],
+  "get_spline_points": [
+   "test_unknown_endpoint.py"
+  ],
+  "get_viewport_camera": [
+   "test_capture_viewport.py",
+   "test_viewport_bookmarks.py",
+   "test_viewport_view_mode.py"
+  ],
+  "implement_interface_function": [
+   "test_interfaces.py"
+  ],
+  "import_asset": [
+   "test_safety_gate.py"
+  ],
+  "import_landscape_heightmap": [
+   "test_landscape_heightmap.py",
+   "test_spline_landscape.py"
+  ],
+  "import_texture": [
+   "test_textures.py"
+  ],
+  "invoke_editor_command": [
+   "test_editor_input_gates.py",
+   "test_safety_gate.py"
+  ],
+  "invoke_editor_tab": [
+   "test_audit_fixes.py",
+   "test_safety_gate.py"
+  ],
+  "landscape_info": [
+   "test_landscape_heightmap.py",
+   "test_landscape_info.py",
+   "test_landscape_layer_register.py",
+   "test_spline_landscape.py"
+  ],
+  "layout_material_expressions": [
+   "test_material_graph.py"
+  ],
+  "lighting_build_status": [
+   "test_lighting_status.py"
+  ],
+  "list_animations": [
+   "test_duplicate_cooked_guard.py",
+   "test_ported_anim.py",
+   "test_sync_markers.py",
+   "test_uncovered_reads4.py"
+  ],
+  "list_automation_tests": [
+   "test_automation_tests.py"
+  ],
+  "list_blackboard_keys": [
+   "test_create_asset.py",
+   "test_node_spawns.py",
+   "test_sockets_ai.py"
+  ],
+  "list_blueprints": [
+   "test_cooked_class_trap.py",
+   "test_safety_gate.py"
+  ],
+  "list_bones": [
+   "test_blend_profiles.py",
+   "test_blender_rename_bones.py",
+   "test_blender_rig.py",
+   "test_find_tools.py",
+   "test_ik_authoring.py",
+   "test_list_bones.py",
+   "test_ported_anim.py",
+   "test_socket_authoring.py",
+   "test_virtual_bone_authoring.py"
+  ],
+  "list_collections": [
+   "test_collections.py"
+  ],
+  "list_collision_profiles": [
+   "test_collision.py"
+  ],
+  "list_components": [
+   "test_collision.py",
+   "test_components_dispatchers.py",
+   "test_confirm_gated.py",
+   "test_idempotence.py",
+   "test_inherited_components.py",
+   "test_instance_components.py",
+   "test_undo_integrity.py"
+  ],
+  "list_data_layers": [
+   "test_data_layer_writes.py",
+   "test_layers.py"
+  ],
+  "list_datatables": [
+   "test_datatables.py"
+  ],
+  "list_dirty_packages": [
+   "test_create_asset.py",
+   "test_data_layer_writes.py",
+   "test_perf_stats.py",
+   "test_ported_anim.py"
+  ],
+  "list_dispatchers": [
+   "test_components_dispatchers.py",
+   "test_idempotence.py"
+  ],
+  "list_editor_commands": [
+   "test_editor_input_gates.py",
+   "test_lighting_status.py",
+   "test_uncovered_reads2.py"
+  ],
+  "list_enum_values": [
+   "test_confirm_gated.py",
+   "test_enums.py"
+  ],
+  "list_foliage_instances": [
+   "test_foliage_removal.py",
+   "test_uncovered_reads4.py"
+  ],
+  "list_functions": [
+   "test_function_flags.py",
+   "test_uncovered_reads5.py"
+  ],
+  "list_game_feature_plugins": [
+   "test_game_features.py",
+   "test_set_plugin_enabled.py"
+  ],
+  "list_game_framework_component_requests": [
+   "test_game_framework.py"
+  ],
+  "list_gameplay_tags": [
+   "test_uncovered_reads.py"
+  ],
+  "list_graphs": [
+   "test_add_k2_node.py",
+   "test_anim_nodes.py",
+   "test_anim_state.py",
+   "test_array_wildcard_durability.py",
+   "test_audit_fixes.py",
+   "test_components_dispatchers.py",
+   "test_confirm_gated.py",
+   "test_create_event.py",
+   "test_create_macro.py",
+   "test_dispatcher_ops.py",
+   "test_find_and_move.py",
+   "test_idempotence.py",
+   "test_interfaces.py",
+   "test_level_blueprint.py",
+   "test_modal_hazards.py",
+   "test_node_spawns.py",
+   "test_node_state.py",
+   "test_pins.py",
+   "test_recipes.py",
+   "test_uncovered_reads5.py",
+   "test_uncovered_reads6.py",
+   "test_uncovered_reads7.py",
+   "test_undo_integrity.py"
+  ],
+  "list_ik_rig": [
+   "test_ik_authoring.py",
+   "test_ik_goals_solvers.py",
+   "test_ik_rig.py"
+  ],
+  "list_ik_solver_types": [
+   "test_ik_goals_solvers.py"
+  ],
+  "list_input_mappings": [
+   "test_input_mapping.py",
+   "test_uncovered_reads.py"
+  ],
+  "list_interfaces": [
+   "test_interfaces.py",
+   "test_undo_integrity.py"
+  ],
+  "list_layers": [
+   "test_layers.py"
+  ],
+  "list_legacy_input_mappings": [
+   "test_legacy_input.py"
+  ],
+  "list_level_actors": [
+   "test_audit_fixes.py",
+   "test_confirm_gated.py",
+   "test_data_layer_writes.py",
+   "test_foliage_modes.py",
+   "test_group_actors.py",
+   "test_landscape_info.py",
+   "test_level_instances.py",
+   "test_levelsnapshots.py",
+   "test_partition_actors.py",
+   "test_perf_stats.py",
+   "test_safety_gate.py",
+   "test_snap_ground.py",
+   "test_spawn_many.py",
+   "test_uncovered_reads2.py",
+   "test_uncovered_reads3.py",
+   "test_water_zone.py"
+  ],
+  "list_level_instances": [
+   "test_level_instances.py"
+  ],
+  "list_level_sequences": [
+   "test_sequencer.py"
+  ],
+  "list_live_widgets": [
+   "test_pie_family.py",
+   "test_pie_idle.py"
+  ],
+  "list_material_expressions": [
+   "test_material_graph.py",
+   "test_material_params.py"
+  ],
+  "list_material_parameters": [
+   "test_bulk_rename.py",
+   "test_material_layers.py",
+   "test_material_params.py",
+   "test_material_undo.py",
+   "test_material_write.py"
+  ],
+  "list_morph_targets": [
+   "test_list_bones.py"
+  ],
+  "list_mounted_containers": [
+   "test_uncovered_reads3.py"
+  ],
+  "list_niagara_emitters": [
+   "test_niagara.py",
+   "test_niagara_add_remove.py",
+   "test_niagara_emitter.py"
+  ],
+  "list_niagara_user_parameters": [
+   "test_niagara_params.py",
+   "test_niagara_set_user_param.py",
+   "test_niagara_user_params.py"
+  ],
+  "list_nodes": [
+   "test_anim_state.py",
+   "test_confirm_gated.py",
+   "test_create_macro.py",
+   "test_graph_patch.py",
+   "test_level_blueprint.py",
+   "test_node_spawns.py",
+   "test_node_state.py",
+   "test_pinlifetime.py",
+   "test_recipes.py",
+   "test_reroute.py",
+   "test_rollback_real.py",
+   "test_selfpin.py",
+   "test_undo_integrity.py"
+  ],
+  "list_object_properties": [
+   "test_game_framework.py",
+   "test_ported_anim.py",
+   "test_settings_config.py",
+   "test_uncovered_reads5.py"
+  ],
+  "list_partition_actors": [
+   "test_load_partition_actors.py",
+   "test_partition_actors.py"
+  ],
+  "list_pcg_components": [
+   "test_uncovered_reads.py"
+  ],
+  "list_pcg_graphs": [
+   "test_pcg_authoring.py",
+   "test_uncovered_reads.py"
+  ],
+  "list_pie_actors": [
+   "test_pie_family.py",
+   "test_pie_idle.py"
+  ],
+  "list_redirectors": [
+   "test_redirectors.py"
+  ],
+  "list_retarget_chain_mapping": [
+   "test_ik_authoring.py"
+  ],
+  "list_sequence_bindings": [
+   "test_sequencer_authoring.py",
+   "test_uncovered_reads4.py"
+  ],
+  "list_settings": [
+   "test_settings_config.py"
+  ],
+  "list_sockets": [
+   "test_list_bones.py",
+   "test_socket_authoring.py",
+   "test_sockets_ai.py"
+  ],
+  "list_state_trees": [
+   "test_uncovered_reads.py"
+  ],
+  "list_struct_members": [
+   "test_create_struct_init.py",
+   "test_factory_init.py",
+   "test_set_struct_member.py",
+   "test_structs.py",
+   "test_unchecked_returns.py"
+  ],
+  "list_sublevels": [
+   "test_level_instances.py",
+   "test_move_actors_to_level.py",
+   "test_pie_family.py",
+   "test_uncovered_reads5.py",
+   "test_uncovered_reads7.py"
+  ],
+  "list_transactions": [
+   "test_material_undo.py",
+   "test_perf_stats.py",
+   "test_spawn_many.py",
+   "test_transactions.py",
+   "test_undo_integrity.py"
+  ],
+  "list_tree_widgets": [
+   "test_rename_widget.py",
+   "test_uncovered_reads5.py",
+   "test_widget_transform_channels.py",
+   "test_widget_tree.py"
+  ],
+  "list_variables": [
+   "test_components_dispatchers.py",
+   "test_confirm_gated.py",
+   "test_idempotence.py",
+   "test_transactions.py",
+   "test_uncovered_reads5.py",
+   "test_undo_integrity.py",
+   "test_unknown_endpoint.py"
+  ],
+  "list_virtual_bones": [
+   "test_list_bones.py",
+   "test_virtual_bone_authoring.py"
+  ],
+  "list_water_bodies": [
+   "test_uncovered_reads.py",
+   "test_water_zone.py"
+  ],
+  "list_widget_animations": [
+   "test_rename_widget.py",
+   "test_widget_anim_recreate.py",
+   "test_widget_animation.py",
+   "test_widget_animation_props.py"
+  ],
+  "list_widget_bindings": [
+   "test_widget_bindings.py"
+  ],
+  "live_coding_compile": [
+   "test_uncovered_reads4.py"
+  ],
+  "live_coding_status": [
+   "test_uncovered_reads4.py"
+  ],
+  "load_level": [
+   "test_load_level_guard.py"
+  ],
+  "load_partition_actors": [
+   "test_load_partition_actors.py"
+  ],
+  "map_input_key": [
+   "test_input_mapping.py"
+  ],
+  "map_legacy_input": [
+   "test_legacy_input.py"
+  ],
+  "material_statistics": [
+   "test_material_statistics.py"
+  ],
+  "modify_actor_layers": [
+   "test_layers.py"
+  ],
+  "move_actor_to": [
+   "test_pie_family.py"
+  ],
+  "move_actors_to_level": [
+   "test_move_actors_to_level.py"
+  ],
+  "move_node": [
+   "test_find_and_move.py"
+  ],
+  "move_tree_widget": [
+   "test_widget_tree.py"
+  ],
+  "nav_find_path": [
+   "test_audio_nav.py"
+  ],
+  "nav_project_point": [
+   "test_audio_nav.py"
+  ],
+  "nav_status": [
+   "test_uncovered_reads3.py"
+  ],
+  "new_level": [
+   "test_report_intake.py"
+  ],
+  "open_asset_editor": [
+   "test_uncovered_reads5.py"
+  ],
+  "open_blueprint": [
+   "test_uncovered_reads5.py",
+   "test_uncovered_reads6.py"
+  ],
+  "override_inherited_component": [
+   "test_inherited_components.py"
+  ],
+  "paint_landscape": [
+   "test_landscape_layer_register.py",
+   "test_uncovered_reads6.py"
+  ],
+  "pcg_cleanup": [
+   "test_pcg_guards.py"
+  ],
+  "pcg_generate": [
+   "test_pcg_guards.py"
+  ],
+  "perf_heavy_actors": [
+   "test_uncovered_reads4.py"
+  ],
+  "pie_load_level_instance": [
+   "test_pie_family.py",
+   "test_pie_idle.py"
+  ],
+  "pie_status": [
+   "test_pie_family.py",
+   "test_pie_idle.py"
+  ],
+  "pie_unload_level_instance": [
+   "test_pie_family.py",
+   "test_pie_idle.py"
+  ],
+  "preview_composite_widget": [
+   "test_uncovered_reads8.py"
+  ],
+  "preview_widget": [
+   "test_uncovered_reads6.py"
+  ],
+  "project_asset_distribution": [
+   "test_project_graph.py"
+  ],
+  "project_dependency_graph": [
+   "test_project_graph.py"
+  ],
+  "project_paths": [
+   "test_modal_hazards.py",
+   "test_project_paths.py",
+   "test_uncovered_reads5.py"
+  ],
+  "push_livelink_transform": [
+   "test_livelink.py"
+  ],
+  "read_datatable": [
+   "test_confirm_gated.py",
+   "test_datatables.py",
+   "test_node_spawns.py"
+  ],
+  "read_engine_log": [
+   "test_engine_log.py"
+  ],
+  "read_modloader_log": [
+   "test_uncovered_reads5.py"
+  ],
+  "recipe_add_debug_print": [
+   "test_recipes.py"
+  ],
+  "recipe_argmax_over_components": [
+   "test_recipes.py"
+  ],
+  "recipe_override_and_call_parent": [
+   "test_uncovered_reads6.py"
+  ],
+  "recipe_reset_and_loop": [
+   "test_recipes.py"
+  ],
+  "recipe_splice_before_parent": [
+   "test_recipes.py"
+  ],
+  "recompile_material": [
+   "test_delete_blockers.py",
+   "test_landscape_layer_register.py",
+   "test_material_graph.py"
+  ],
+  "reconnect_pin": [
+   "test_pins.py"
+  ],
+  "redo_transactions": [
+   "test_material_undo.py",
+   "test_transactions.py"
+  ],
+  "refresh_node": [
+   "test_array_wildcard_durability.py",
+   "test_find_and_move.py"
+  ],
+  "reimport_asset": [
+   "test_uncovered_reads8.py"
+  ],
+  "remove_actor_from_data_layer": [
+   "test_data_layer_writes.py"
+  ],
+  "remove_anim_curve": [
+   "test_anim_curve.py"
+  ],
+  "remove_anim_notify": [
+   "test_anim_notify.py"
+  ],
+  "remove_anim_notify_track": [
+   "test_anim_notify.py",
+   "test_sync_markers.py"
+  ],
+  "remove_collision": [
+   "test_simplified_collision_guard.py"
+  ],
+  "remove_component": [
+   "test_components_dispatchers.py",
+   "test_confirm_gated.py",
+   "test_instance_components.py",
+   "test_uncovered_reads3.py"
+  ],
+  "remove_enum_value": [
+   "test_confirm_gated.py",
+   "test_enums.py"
+  ],
+  "remove_event_dispatcher": [
+   "test_components_dispatchers.py",
+   "test_mcp_post_errors.py"
+  ],
+  "remove_foliage_instances": [
+   "test_foliage_removal.py"
+  ],
+  "remove_from_collection": [
+   "test_collections.py"
+  ],
+  "remove_function": [
+   "test_uncovered_reads5.py"
+  ],
+  "remove_game_framework_component_request": [
+   "test_game_framework.py"
+  ],
+  "remove_ik_goal": [
+   "test_ik_goals_solvers.py"
+  ],
+  "remove_ik_retarget_chain": [
+   "test_ik_authoring.py"
+  ],
+  "remove_ik_solver": [
+   "test_ik_goals_solvers.py"
+  ],
+  "remove_interface": [
+   "test_interfaces.py"
+  ],
+  "remove_lods": [
+   "test_generate_lods.py"
+  ],
+  "remove_mvvm_binding": [
+   "test_mvvm.py"
+  ],
+  "remove_mvvm_viewmodel": [
+   "test_mvvm.py"
+  ],
+  "remove_niagara_emitter": [
+   "test_niagara_add_remove.py"
+  ],
+  "remove_node": [
+   "test_confirm_gated.py",
+   "test_find_and_move.py",
+   "test_node_spawns.py",
+   "test_recipes.py"
+  ],
+  "remove_pcg_node": [
+   "test_pcg_authoring.py"
+  ],
+  "remove_physics_body": [
+   "test_physics_asset.py"
+  ],
+  "remove_physics_constraint": [
+   "test_physics_asset.py"
+  ],
+  "remove_pin": [
+   "test_pinlifetime.py",
+   "test_pins.py"
+  ],
+  "remove_struct_member": [
+   "test_structs.py"
+  ],
+  "remove_sublevel": [
+   "test_uncovered_reads7.py"
+  ],
+  "remove_sync_marker": [
+   "test_sync_markers.py"
+  ],
+  "remove_tree_widget": [
+   "test_widget_tree.py"
+  ],
+  "remove_variable": [
+   "test_uncovered_reads5.py"
+  ],
+  "remove_virtual_bone": [
+   "test_virtual_bone_authoring.py"
+  ],
+  "remove_widget_animation": [
+   "test_widget_anim_recreate.py",
+   "test_widget_animation_props.py"
+  ],
+  "remove_widget_animation_track": [
+   "test_widget_animation_props.py",
+   "test_widget_transform_channels.py"
+  ],
+  "remove_widget_binding": [
+   "test_uncovered_reads6.py"
+  ],
+  "rename_asset": [
+   "test_bulk_rename.py",
+   "test_modal_guard.py"
+  ],
+  "rename_event": [
+   "test_find_and_move.py",
+   "test_node_spawns.py"
+  ],
+  "rename_event_dispatcher": [
+   "test_components_dispatchers.py"
+  ],
+  "rename_function": [
+   "test_confirm_gated.py"
+  ],
+  "rename_tree_widget": [
+   "test_rename_widget.py"
+  ],
+  "rename_variable": [
+   "test_confirm_gated.py",
+   "test_modal_hazards.py"
+  ],
+  "rename_virtual_bone": [
+   "test_virtual_bone_authoring.py"
+  ],
+  "render_thumbnail": [
+   "test_textures.py",
+   "test_thumbnails.py"
+  ],
+  "reparent_blueprint": [
+   "test_uncovered_reads6.py"
+  ],
+  "reset_property_to_default": [
+   "test_uncovered_reads5.py"
+  ],
+  "resolve_struct": [
+   "test_structs.py"
+  ],
+  "retarget_variable_node": [
+   "test_uncovered_reads6.py"
+  ],
+  "revert_inherited_component": [
+   "test_inherited_components.py"
+  ],
+  "run_console": [
+   "test_game_framework.py",
+   "test_report_intake.py",
+   "test_safety_gate.py"
+  ],
+  "run_console_captured": [
+   "test_uncovered_reads6.py"
+  ],
+  "run_retarget": [
+   "test_run_retarget.py"
+  ],
+  "save_blueprint": [
+   "test_safety_gate.py"
+  ],
+  "save_input_settings": [
+   "test_legacy_input.py"
+  ],
+  "save_package": [
+   "test_safety_gate.py"
+  ],
+  "scene_report": [
+   "test_uncovered_reads3.py"
+  ],
+  "sculpt_landscape": [
+   "test_uncovered_reads6.py"
+  ],
+  "select_level_actors": [
+   "test_uncovered_reads5.py"
+  ],
+  "self_audit": [
+   "test_ability_system.py",
+   "test_add_k2_node.py",
+   "test_anim_curve.py",
+   "test_anim_state.py",
+   "test_asset_tags.py",
+   "test_blueprint_breakpoint.py",
+   "test_blueprint_watch.py",
+   "test_consolidate.py",
+   "test_create_struct_init.py",
+   "test_duplicate_cooked_guard.py",
+   "test_editor_input_gates.py",
+   "test_enum_edit.py",
+   "test_factory_init.py",
+   "test_gameplay_tag_authoring.py",
+   "test_geometryscript.py",
+   "test_graph_patch.py",
+   "test_landscape_heightmap.py",
+   "test_level_instances.py",
+   "test_load_level_guard.py",
+   "test_load_partition_actors.py",
+   "test_macro_dispatch.py",
+   "test_material_statistics.py",
+   "test_mcp_post_errors.py",
+   "test_modal_hazards.py",
+   "test_move_actors_to_level.py",
+   "test_niagara_add_remove.py",
+   "test_niagara_emitter.py",
+   "test_niagara_set_user_param.py",
+   "test_niagara_user_params.py",
+   "test_pcg_guards.py",
+   "test_physics_asset.py",
+   "test_physics_primitive_collision.py",
+   "test_pie_idle.py",
+   "test_pinlifetime.py",
+   "test_redirectors.py",
+   "test_rollback_real.py",
+   "test_run_retarget.py",
+   "test_safety_gate.py",
+   "test_self_audit_modes.py",
+   "test_selfpin.py",
+   "test_set_struct_member.py",
+   "test_simplified_collision_guard.py",
+   "test_spline_landscape.py",
+   "test_staticmesh_write_guard.py",
+   "test_sync_markers.py",
+   "test_unknown_endpoint.py",
+   "test_v3_apply.py",
+   "test_viewport_view_mode.py",
+   "test_widget_transform_channels.py"
+  ],
+  "send_editor_key": [
+   "test_editor_input_gates.py",
+   "test_safety_gate.py"
+  ],
+  "set_actor_label": [
+   "test_audit_fixes.py",
+   "test_group_actors.py"
+  ],
+  "set_actor_transform": [
+   "test_levelsnapshots.py",
+   "test_snap_ground.py"
+  ],
+  "set_anim_curve_keys": [
+   "test_anim_curve.py"
+  ],
+  "set_asset_thumbnail": [
+   "test_uncovered_reads8.py"
+  ],
+  "set_blendspace_samples": [
+   "test_ported_anim.py"
+  ],
+  "set_bone_translation_retargeting": [
+   "test_ported_anim.py"
+  ],
+  "set_cast_purity": [
+   "test_uncovered_reads5.py"
+  ],
+  "set_collision": [
+   "test_collision.py"
+  ],
+  "set_component_transform": [
+   "test_components_dispatchers.py"
+  ],
+  "set_current_sublevel": [
+   "test_uncovered_reads7.py"
+  ],
+  "set_cvar": [
+   "test_safety_gate.py"
+  ],
+  "set_data_layer_loaded_in_editor": [
+   "test_data_layer_writes.py"
+  ],
+  "set_data_layer_visibility": [
+   "test_data_layer_writes.py"
+  ],
+  "set_enum_value": [
+   "test_enum_edit.py"
+  ],
+  "set_function_flags": [
+   "test_function_flags.py"
+  ],
+  "set_ik_goal_bone": [
+   "test_ik_goals_solvers.py"
+  ],
+  "set_ik_goal_solver_connection": [
+   "test_ik_goals_solvers.py"
+  ],
+  "set_ik_rig_mesh": [
+   "test_ik_authoring.py",
+   "test_ik_goals_solvers.py",
+   "test_ik_rig.py"
+  ],
+  "set_ik_rig_retarget_root": [
+   "test_ik_authoring.py",
+   "test_ik_goals_solvers.py"
+  ],
+  "set_ik_solver": [
+   "test_ik_goals_solvers.py"
+  ],
+  "set_layer_visibility": [
+   "test_layers.py"
+  ],
+  "set_level_instance_loaded": [
+   "test_level_instances.py"
+  ],
+  "set_material_parameter": [
+   "test_material_undo.py",
+   "test_material_write.py"
+  ],
+  "set_niagara_component_parameter": [
+   "test_uncovered_reads8.py"
+  ],
+  "set_niagara_emitter": [
+   "test_niagara_emitter.py"
+  ],
+  "set_niagara_user_parameter": [
+   "test_niagara_set_user_param.py"
+  ],
+  "set_physics_body_collision": [
+   "test_physics_asset.py"
+  ],
+  "set_physics_primitive_collision": [
+   "test_physics_primitive_collision.py"
+  ],
+  "set_pin_default": [
+   "test_enums.py",
+   "test_graph_patch.py",
+   "test_rollback_real.py",
+   "test_undo_integrity.py",
+   "test_v3_apply.py"
+  ],
+  "set_pin_type": [
+   "test_pins.py"
+  ],
+  "set_plugin_enabled": [
+   "test_set_plugin_enabled.py"
+  ],
+  "set_property": [
+   "test_attach_actor.py",
+   "test_collision.py",
+   "test_foliage_removal.py",
+   "test_ik_rig.py",
+   "test_inherited_components.py",
+   "test_ported_anim.py",
+   "test_run_retarget.py",
+   "test_settings_config.py",
+   "test_socket_authoring.py",
+   "test_staticmesh_write_guard.py",
+   "test_uncovered_reads5.py"
+  ],
+  "set_retarget_chain_mapping": [
+   "test_ik_authoring.py"
+  ],
+  "set_retarget_rigs": [
+   "test_ik_authoring.py",
+   "test_run_retarget.py"
+  ],
+  "set_sequence_keys": [
+   "test_sequence_keys.py"
+  ],
+  "set_spline_points": [
+   "test_report_intake.py",
+   "test_spline_landscape.py"
+  ],
+  "set_struct_member": [
+   "test_set_struct_member.py",
+   "test_structs.py",
+   "test_unchecked_returns.py"
+  ],
+  "set_sublevel_streaming": [
+   "test_uncovered_reads7.py"
+  ],
+  "set_sublevel_visibility": [
+   "test_uncovered_reads7.py"
+  ],
+  "set_texture_settings": [
+   "test_textures.py",
+   "test_thumbnails.py"
+  ],
+  "set_variable_default": [
+   "test_uncovered_reads5.py"
+  ],
+  "set_variable_flags": [
+   "test_modal_hazards.py",
+   "test_mvvm.py",
+   "test_undo_integrity.py"
+  ],
+  "set_variable_type": [
+   "test_idempotence.py",
+   "test_modal_hazards.py",
+   "test_pins.py",
+   "test_undo_integrity.py"
+  ],
+  "set_viewport_camera": [
+   "test_capture_viewport.py",
+   "test_viewport_bookmarks.py",
+   "test_viewport_view_mode.py"
+  ],
+  "set_water_body_spline": [
+   "test_uncovered_reads7.py"
+  ],
+  "set_widget_animation_keys": [
+   "test_rename_widget.py",
+   "test_widget_anim_recreate.py",
+   "test_widget_animation_props.py",
+   "test_widget_animation_track.py",
+   "test_widget_transform_channels.py"
+  ],
+  "set_widget_animation_range": [
+   "test_widget_anim_recreate.py"
+  ],
+  "set_widget_is_variable": [
+   "test_uncovered_reads5.py",
+   "test_uncovered_reads8.py"
+  ],
+  "shader_compile_status": [
+   "test_material_graph.py"
+  ],
+  "snap_actors_to_ground": [
+   "test_report_intake.py",
+   "test_snap_ground.py"
+  ],
+  "source_control": [
+   "test_source_control.py"
+  ],
+  "source_control_checkout": [
+   "test_source_control.py"
+  ],
+  "spawn_actor_in_level": [
+   "test_ability_system.py",
+   "test_attach_actor.py",
+   "test_audit_fixes.py",
+   "test_confirm_gated.py",
+   "test_group_actors.py",
+   "test_instance_components.py",
+   "test_layers.py",
+   "test_levelsnapshots.py",
+   "test_move_actors_to_level.py",
+   "test_perf_stats.py",
+   "test_sequence_keys.py",
+   "test_sequencer_authoring.py",
+   "test_snap_ground.py",
+   "test_spline_landscape.py",
+   "test_uncovered_reads5.py",
+   "test_uncovered_reads8.py"
+  ],
+  "spawn_actor_in_pie": [
+   "test_game_framework.py",
+   "test_pie_idle.py"
+  ],
+  "spawn_many": [
+   "test_spawn_many.py"
+  ],
+  "spawn_metahuman_actor": [
+   "test_uncovered_reads6.py"
+  ],
+  "splice_into_exec": [
+   "test_pinlifetime.py"
+  ],
+  "start_pie": [
+   "test_game_framework.py",
+   "test_livelink.py",
+   "test_pie_family.py",
+   "test_pie_idle.py",
+   "test_safety_gate.py"
+  ],
+  "stop_pie": [
+   "test_game_framework.py",
+   "test_livelink.py",
+   "test_pie_family.py",
+   "test_safety_gate.py"
+  ],
+  "thumbnail_capabilities": [
+   "test_thumbnails.py"
+  ],
+  "trace": [
+   "test_trace_debug.py"
+  ],
+  "trace_ground": [
+   "test_audit_fixes.py",
+   "test_landscape_heightmap.py",
+   "test_spline_landscape.py"
+  ],
+  "trace_start": [
+   "test_uncovered_reads5.py"
+  ],
+  "trace_stop": [
+   "test_uncovered_reads5.py"
+  ],
+  "trigger_cook": [
+   "test_safety_gate.py"
+  ],
+  "ui_scenario_activate": [
+   "test_pie_family.py"
+  ],
+  "ui_scenario_capture": [
+   "test_pie_family.py",
+   "test_pie_idle.py"
+  ],
+  "ui_scenario_start": [
+   "test_pie_family.py"
+  ],
+  "ui_scenario_status": [
+   "test_pie_family.py",
+   "test_pie_idle.py"
+  ],
+  "ui_scenario_stop": [
+   "test_pie_family.py",
+   "test_pie_idle.py"
+  ],
+  "undo_transactions": [
+   "test_material_undo.py",
+   "test_transactions.py",
+   "test_undo_integrity.py"
+  ],
+  "unmap_input_key": [
+   "test_input_mapping.py"
+  ],
+  "unmap_legacy_input": [
+   "test_legacy_input.py"
+  ],
+  "validate": [
+   "test_uncovered_reads3.py"
+  ],
+  "wrap_tree_widget": [
+   "test_widget_tree.py"
+  ],
+  "write_datatable_rows": [
+   "test_confirm_gated.py",
+   "test_datatables.py"
+  ],
+  "write_thumbnail_texture": [
+   "test_thumbnails.py"
+  ]
+ }
+}
