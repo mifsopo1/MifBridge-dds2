@@ -64,6 +64,23 @@ namespace MifBridge
 			FPackageName::EPackageLocationFilter::FileSystem) == FPackageName::EPackageLocationFilter::None;
 	}
 
+	// WHERE A PACKAGE WITH A REGISTRY ROW ACTUALLY LIVES: "loose" (a file), "container" (a mounted IoStore
+	// container) or "memory" (neither - made this session and never saved). ONE rule for every origin
+	// field and filter in this file. They all used to be IsContainerOnlyPackage alone, which means only
+	// "no loose file": measured on Probe53 (2026-09-10), a session-only data layer came back from
+	// find_assets{origin:"container"}, and get_asset_tags attached the cooked-tags caveat to it.
+	// In the DDS2 mod kit the IoDispatcher may answer for almost any /Game path (plain DoesPackageExist
+	// does - MifBridgeUserTypes.cpp:936); if so this says "container" there, which is the old answer and
+	// never a worse one.
+	static const TCHAR* RegistryRowOrigin(FName PackageName)
+	{
+		if (!IsContainerOnlyPackage(PackageName)) { return TEXT("loose"); }
+		const bool bInIoStore = FPackageName::DoesPackageExistEx(
+			FPackagePath::FromPackageNameUnchecked(PackageName),
+			FPackageName::EPackageLocationFilter::IoDispatcher) != FPackageName::EPackageLocationFilter::None;
+		return bInIoStore ? TEXT("container") : TEXT("memory");
+	}
+
 	// Strict unknown-param rejection was born HERE in Batch B (find_assets accepted
 	// {"recursive": false} with ok:true and ignored it — docs/audit/03_GAPS_AND_RISKS.md §7.1)
 	// and promoted to the shared RejectUnknownParams in MifBridgeHandlers.h/MifBridgeCommon.cpp
@@ -220,28 +237,33 @@ namespace MifBridge
 		// only inside a container. A healthy cooked-editor session has a large containerOnly count; zero
 		// means nothing mounted (or the registry never picked the containers up).
 		IAssetRegistry& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry")).Get();
-		int32 Total = 0, ContainerOnly = 0, Loaded = 0;
-		Registry.EnumerateAllAssets([&Total, &ContainerOnly, &Loaded](const FAssetData& Asset) -> bool
+		// By RegistryRowOrigin, like every other origin in this file: "no loose file" alone counted a
+		// session's unsaved assets as container content.
+		int32 Total = 0, ContainerOnly = 0, MemoryOnly = 0, Loaded = 0;
+		Registry.EnumerateAllAssets([&Total, &ContainerOnly, &MemoryOnly, &Loaded](const FAssetData& Asset) -> bool
 		{
 			++Total;
 			if (Asset.IsAssetLoaded()) { ++Loaded; }
-			if (IsContainerOnlyPackage(Asset.PackageName)) { ++ContainerOnly; }
+			const TCHAR* RowOrigin = RegistryRowOrigin(Asset.PackageName);
+			if (FCString::Strcmp(RowOrigin, TEXT("container")) == 0) { ++ContainerOnly; }
+			else if (FCString::Strcmp(RowOrigin, TEXT("memory")) == 0) { ++MemoryOnly; }
 			return true;
 		});
 
 		TSharedRef<FJsonObject> Counts = MakeShared<FJsonObject>();
 		Counts->SetNumberField(TEXT("total"), Total);
 		Counts->SetNumberField(TEXT("containerOnly"), ContainerOnly);
-		Counts->SetNumberField(TEXT("loose"), Total - ContainerOnly);
+		Counts->SetNumberField(TEXT("memoryOnly"), MemoryOnly);
+		Counts->SetNumberField(TEXT("loose"), Total - ContainerOnly - MemoryOnly);
 		Counts->SetNumberField(TEXT("loaded"), Loaded);
 		Out->SetObjectField(TEXT("assetCounts"), Counts);
 	}
 
 	//   in:  { class?: "DataTable"|"/Script/Engine.DataTable" (aliases: className, type),
-	//          pathPrefix?: "/Game/Blueprints",
-	//          nameContains?: "NPC", origin?: "container"|"loose"|"any", recursiveClasses?: bool (default true),
+	//          pathPrefix?: "/Game/Blueprints", pathExcludes?: "/Game/_Mif",
+	//          nameContains?: "NPC", origin?: "container"|"loose"|"memory"|"any", recursiveClasses?: bool (default true),
 	//          limit?: int (default 100) }   — any other key is rejected by name, never ignored
-	//   out: { count, returned, truncated,
+	//   out: { count, matched, returned, excluded, truncated,
 	//          assets[{ objectPath, packageName, path, package, name, class, origin, loaded }] }
 	//        objectPath  = /Game/X/Foo.Foo_C — the object (feed this to set_property/open_blueprint)
 	//        packageName = /Game/X/Foo       — its package (feed this to get_referencers/describe_package)
@@ -250,6 +272,17 @@ namespace MifBridge
 	//        read objectPath/packageName, because `path` does NOT mean the same thing in
 	//        audit_unused (there it is the PACKAGE path). See the asset-row field naming block above.
 	//        (`returned` was already emitted and simply missing from this comment.)
+	//        HERE, AND ONLY HERE, `count` IS THE MATCH TOTAL AND `returned` IS THE ROW COUNT. At the
+	//        other 56 emit sites `count` is the number of rows in the array. This endpoint is the
+	//        lone inversion in the whole surface; it is kept because callers depend on it, and it is
+	//        written down because `excluded` below has to be read against the right one of the two.
+	//        `excluded` counts rows that matched EVERY include filter and were then dropped by
+	//        pathExcludes, so `count` is the post-exclusion total and count + excluded is what the
+	//        same query would have matched without it.
+	//        `matched` IS AN ALIAS OF count, emitted so that one name means the aggregate on every
+	//        listing endpoint. count is NOT deprecated and must not be repurposed - four suites
+	//        read it as the aggregate deliberately, and one of them passes limit:1 precisely to get
+	//        a total without fetching rows. See the block at the emit site.
 	// The exploration workhorse: query the asset registry for base-game content without needing to know
 	// exact paths up front. Unlike list_blueprints (which only reports already-loaded UBlueprints), this
 	// reads the registry directly, so it sees cooked container content that was never loaded - including
@@ -257,14 +290,22 @@ namespace MifBridge
 	void H_find_assets(const TSharedRef<FJsonObject>& In, const TSharedRef<FJsonObject>& Out)
 	{
 		if (RejectUnknownParams(In, Out,
-			{ TEXT("class"), TEXT("className"), TEXT("type"), TEXT("pathPrefix"), TEXT("nameContains"),
-			  TEXT("origin"), TEXT("recursiveClasses"), TEXT("limit"), TEXT("tags"),
+			{ TEXT("class"), TEXT("className"), TEXT("type"), TEXT("pathPrefix"), TEXT("pathExcludes"),
+			  TEXT("nameContains"), TEXT("origin"), TEXT("recursiveClasses"), TEXT("limit"), TEXT("tags"),
 			  TEXT("includeTags") },
-			TEXT("class (aliases: className, type), pathPrefix, nameContains, origin, recursiveClasses, ")
+			TEXT("class (aliases: className, type), pathPrefix, pathExcludes (substring of the object ")
+			TEXT("path, dropped BEFORE the limit so the window is spent on rows you can use), ")
+			TEXT("nameContains, origin, recursiveClasses, ")
 			TEXT("limit, tags ({\"Name\":\"value\"} exact match, or {\"Name\":null} for present-with-")
 			TEXT("any-value), includeTags (add each row's registry tags to the response)"),
 			{{ TEXT("recursive"),
 			   TEXT("not implemented - pathPrefix matching is ALWAYS recursive; recursiveClasses controls class-hierarchy matching") },
+			 { TEXT("pathNotContains"),
+			   TEXT("the exclude key is 'pathExcludes' — a substring of the object path, the mirror of pathPrefix, applied BEFORE the limit") },
+			 { TEXT("exclude"),
+			   TEXT("say which: 'pathExcludes' for the object path. There is no name-only exclude here — an asset's name is part of its object path, so pathExcludes covers it") },
+			 { TEXT("nameExcludes"),
+			   TEXT("that is list_level_actors' key. Here it is 'pathExcludes', and it matches the object path — which contains the asset name, so the same exclusion works") },
 			 { TEXT("tag"),
 			   TEXT("spell it tags:{...} - a map, because filtering on one tag and reading another is the common case") },
 			 { TEXT("minWidth"),
@@ -276,8 +317,57 @@ namespace MifBridge
 		// 'className' was live-guessed during the audit and silently matched nothing.
 		const FString ClassName = JStrAny(In, { TEXT("class"), TEXT("className"), TEXT("type") });
 		const FString PathPrefix = JStr(In, TEXT("pathPrefix"));
+		// THE EXCLUDE HALF, added 2026-09-09 - the asset-side twin of list_level_actors' nameExcludes.
+		//
+		// WHY IT CANNOT BE AN FARFilter ENTRY, which is the whole reason it lives down in the loop:
+		// FARFilter has PackagePaths and ClassPaths and TagsAndValues, and every one of them is an
+		// INCLUDE. The registry has no "everything except" axis at all, so an exclusion has to be
+		// applied to the rows that come back.
+		//
+		// AND THE ROW LOOP IS WHERE IT BELONGS ANYWAY, because `++Matched` and the Limit test both
+		// come after the filters: an exclusion placed with them is applied BEFORE the bound. Filtering
+		// on the CLIENT instead is what discover_material had to do, and its comment records what that
+		// costs - "asking for 120 materials and sorting /Game/ first still returned engine content on
+		// a project holding 193 /Game/ materials, because none of them were in the first 120 rows."
+		// The rows the caller wanted were never in the window to be filtered.
+		//
+		// MATCHED AGAINST THE OBJECT PATH, not the name, and the choice is not arbitrary: the object
+		// path CONTAINS the name (/Game/X/Foo.Foo), so one key covers both "drop this whole root" and
+		// "drop this one asset", where a name-only exclude could not express the first.
+		const FString PathExcludes = JStr(In, TEXT("pathExcludes"));
 		const FString NameContains = JStr(In, TEXT("nameContains"));
 		const FString Origin = JStr(In, TEXT("origin"), TEXT("any"));
+		// AN UNRECOGNISED origin SILENTLY MEANT "any", and this is not a hypothetical: the MCP
+		// wrapper's own docstring advertised `origin = any|loose|cooked` for months, and "cooked" is
+		// not one of the two strings the loop below compares against. So the DOCUMENTED way to ask
+		// for pak content returned loose assets too, with ok:true and a list that looked right.
+		// Case counts as well - "Container" missed, and missing meant no filter rather than none.
+		//
+		// Same family as the six transform sites fixed on the pending branch (2026-09-08, "silently
+		// zeroed an unrecognised spelling"), and the same fix: refuse the value instead of quietly
+		// widening the query. Refusing is safe here because a rejected filter cannot be mistaken for
+		// a result, whereas the old behaviour returned a SUPERSET - the failure mode that cannot be
+		// spotted by looking at the answer.
+		//
+		// CASE DOES NOT MATTER, AND THAT IS NOT AN OVERSIGHT HERE. FString's comparison operators are
+		// Stricmp-based - UnrealString.h defines <, <=, >, >=, == and != through
+		// FPlatformString::Stricmp - so `Origin != TEXT("container")` is already case-insensitive and
+		// "Container" is accepted, matching the two tests further down which compare the same way.
+		// Verified live on 5.3: origin "Container" answers, origin "cooked" is refused. An earlier
+		// draft of this message claimed the match was case-sensitive; it was wrong, and the check
+		// that found it was sending both spellings rather than reading the code.
+		// "memory" joined on 2026-09-10 with RegistryRowOrigin: rows now REPORT it for an asset made this
+		// session and never saved, and a filter that cannot select a value its own rows emit is a gap.
+		if (Origin != TEXT("any") && Origin != TEXT("container") && Origin != TEXT("loose") && Origin != TEXT("memory"))
+		{
+			Fail(Out, FString::Printf(
+				TEXT("origin '%s' is not one of any|container|loose|memory. NOTHING was searched. Case is "
+					 "not the problem - these are compared case-insensitively, so 'Container' is "
+					 "fine. 'container' is the cooked/pak one; older docs spelled it 'cooked', and "
+					 "that spelling used to be accepted in silence and return loose assets too."),
+				*Origin));
+			return;
+		}
 		const bool bRecursiveClasses = JBool(In, TEXT("recursiveClasses"), true);
 		const int32 Limit = FMath::Clamp(JInt(In, TEXT("limit"), 100), 1, 5000);
 		const bool bIncludeTags = JBool(In, TEXT("includeTags"), false);
@@ -361,6 +451,7 @@ namespace MifBridge
 
 		TArray<TSharedPtr<FJsonValue>> Arr;
 		int32 Matched = 0;
+		int32 Excluded = 0;
 		bool bTruncated = false;
 		for (const FAssetData& Asset : Assets)
 		{
@@ -368,9 +459,8 @@ namespace MifBridge
 			{
 				continue;
 			}
-			const bool bContainerOnly = IsContainerOnlyPackage(Asset.PackageName);
-			if (Origin == TEXT("container") && !bContainerOnly) { continue; }
-			if (Origin == TEXT("loose") && bContainerOnly) { continue; }
+			const TCHAR* RowOrigin = RegistryRowOrigin(Asset.PackageName);
+			if (Origin != TEXT("any") && Origin != RowOrigin) { continue; }     // FString != is case-insensitive
 
 			// THE AND RE-CHECK. The engine's tag filter OR's its entries, so what came back is a
 			// superset - every row matching ANY requested tag. A caller passing a map of conditions
@@ -391,6 +481,20 @@ namespace MifBridge
 				if (!bAll) { continue; }
 			}
 
+			// THE EXCLUDE, applied LAST among the filters and before ++Matched. Last is deliberate:
+			// `excluded` then counts rows the caller would otherwise have GOT, rather than rows some
+			// earlier filter would have dropped anyway - the only version of the number that answers
+			// "how much of my result did this remove". Before ++Matched is what makes it work at all;
+			// see the block at the parse above.
+			//
+			// The path string is built ONLY when an exclusion was asked for. GetObjectPathString()
+			// allocates, and an unfiltered scan here walks the whole registry - DDS2's is six figures.
+			if (!PathExcludes.IsEmpty() && Asset.GetObjectPathString().Contains(PathExcludes))
+			{
+				++Excluded;
+				continue;
+			}
+
 			++Matched;
 			if (Arr.Num() >= Limit)
 			{
@@ -407,7 +511,7 @@ namespace MifBridge
 			Json->SetStringField(TEXT("name"), Asset.AssetName.ToString());
 			Json->SetStringField(TEXT("class"), Asset.AssetClassPath.ToString());
 			Json->SetStringField(TEXT("package"), AssetPackageName);    // legacy key: == packageName
-			Json->SetStringField(TEXT("origin"), bContainerOnly ? TEXT("container") : TEXT("loose"));
+			Json->SetStringField(TEXT("origin"), RowOrigin);
 			Json->SetBoolField(TEXT("loaded"), Asset.IsAssetLoaded());
 			if (bIncludeTags)
 			{
@@ -437,6 +541,31 @@ namespace MifBridge
 
 		Out->SetNumberField(TEXT("count"), Matched);
 		Out->SetNumberField(TEXT("returned"), Arr.Num());
+		// `matched` IS AN ALIAS OF count HERE, AND ONLY HERE, so that one name means the same thing
+		// across the whole surface. At the other 56 emit sites `count` is the number of rows in the
+		// array and the pre-truncation total is called `matched` - list_level_actors emits
+		// count + matched + excluded exactly that way. This endpoint is the lone inversion.
+		//
+		// count IS NOT BEING REPURPOSED, and that was measured before deciding rather than assumed.
+		// 203 find_assets call sites across 74 suites; four read `count` AS THE AGGREGATE on
+		// purpose, and test_asset_tags.py:44 is the argument:
+		//
+		//     def count(**kw):
+		//         return M.call("find_assets", dict({"limit": 1}, **kw)).get("count")
+		//
+		// The `limit: 1` is deliberate - it is a cheap "how many match" query that fetches one row
+		// and reads the total, which the inversion is what makes possible. Redefining count as rows
+		// returned would make that helper answer 1 for every query forever, and 1 is truthy, so the
+		// `> 0` assertions around it would keep passing while every number they printed was wrong.
+		// Silently wrong rather than loudly broken.
+		//
+		// So both names are emitted and both mean the aggregate. New code can be written against
+		// `matched` on any listing endpoint; nothing that exists today changes behaviour.
+		Out->SetNumberField(TEXT("matched"), Matched);
+		// SAID OUT LOUD, and ALWAYS - a zero here is the statement "nothing was dropped", which is
+		// exactly what a caller needs to distinguish an empty result from a filter that removed
+		// everything. Emitting it only when non-zero would make the informative case the silent one.
+		Out->SetNumberField(TEXT("excluded"), Excluded);
 		Out->SetBoolField(TEXT("truncated"), bTruncated);
 		Out->SetArrayField(TEXT("assets"), Arr);
 
@@ -481,9 +610,7 @@ namespace MifBridge
 				for (const FAssetData& A : AltAssets)
 				{
 					if (!NameContains.IsEmpty() && !A.AssetName.ToString().Contains(NameContains)) { continue; }
-					const bool bAltContainer = IsContainerOnlyPackage(A.PackageName);
-					if (Origin == TEXT("container") && !bAltContainer) { continue; }
-					if (Origin == TEXT("loose") && bAltContainer) { continue; }
+					if (Origin != TEXT("any") && Origin != RegistryRowOrigin(A.PackageName)) { continue; }
 					++AltMatched;
 				}
 				if (AltMatched > Matched)
@@ -502,9 +629,17 @@ namespace MifBridge
 	}
 
 	//   in:  { package: "/Game/Blueprints/Pawns/BP_BaseNPC" }  (an object path also works)  (alias: path)
-	//   out: { package, packageName, origin, existsOnDisk, inRegistry, loaded, flags{...},
+	//   out: { package, packageName, origin, existsOnDisk, inRegistry, loaded, emptyPackage?, emptyPackageNote?,
+	//          flags{...},
 	//          registryAssets[{ objectPath, packageName, path, package, name, class, origin, loaded }],
 	//          exports[{ objectPath, packageName, name, class }] }
+	//        Top-level origin: "loose" (a file on disk), "container" (in a mounted IoStore container, or
+	//        a registry row with no file), "memory" (objects loaded, but no file and no container - made
+	//        this session and never saved), "none" (nothing anywhere). registryAssets[].origin comes from
+	//        the same rule as find_assets' rows (RegistryRowOrigin: loose|container|memory), so the two
+	//        endpoints' rows stay one shape and agree about the same asset.
+	//        emptyPackage is present when loaded is true: true means the package is in memory with
+	//        nothing in it and no registry row, which is what a failed read of the path leaves behind.
 	//        Top level: `packageName` is the plugin-wide spelling, `package` the original key —
 	//        identical values, both are the PACKAGE path (/Game/X/Foo), never an object path.
 	//        registryAssets rows now carry the same eight keys find_assets emits, so ONE caller-side
@@ -516,8 +651,20 @@ namespace MifBridge
 	// not, and what's inside it. This is the endpoint for "why does this base-game asset behave oddly".
 	void H_describe_package(const TSharedRef<FJsonObject>& In, const TSharedRef<FJsonObject>& Out)
 	{
-		if (RejectUnknownParams(In, Out, { TEXT("package"), TEXT("path") }, TEXT("package (alias: path)")))
+		if (RejectUnknownParams(In, Out, { TEXT("package"), TEXT("path"), TEXT("limit") },
+			TEXT("package (alias: path), limit? (rows per array; the counts stay exact)")))
 		{
+			return;
+		}
+		// A LIMIT, in the shape list_state_trees and its two siblings took on 2026-09-14. `exports` is one
+		// row per UObject already in memory in the package, which for a MAP is every actor and every
+		// component - and a map is the natural thing to point describe_package at, so the answer was
+		// unbounded exactly where it is most likely to be large. Negative is refused rather than clamped:
+		// SetNum on a negative is not a smaller answer, and Array.Left(-1) silently drops the last row.
+		const int32 RowLimit = JInt(In, TEXT("limit"), 0);
+		if (RowLimit < 0)
+		{
+			Fail(Out, TEXT("'limit' cannot be negative."));
 			return;
 		}
 		FString PackageName = JStr(In, TEXT("package"));
@@ -544,14 +691,41 @@ namespace MifBridge
 		// endpoint's response gets a package path, with no per-endpoint lookup table.
 		Out->SetStringField(TEXT("packageName"), PackageName);
 
-		const bool bContainerOnly = IsContainerOnlyPackage(PackageFName);
-		Out->SetBoolField(TEXT("existsOnDisk"), !bContainerOnly);
-		Out->SetStringField(TEXT("origin"), bContainerOnly ? TEXT("container") : TEXT("loose"));
+		// Named for what it tests. IsContainerOnlyPackage means ONLY "there is no loose file" - it cannot
+		// tell a container package from a path that exists nowhere, and the top-level origin used to be
+		// exactly this bool, so a never-written path read as origin:"container" (Probe53, 2026-09-10).
+		const bool bNoLooseFile = IsContainerOnlyPackage(PackageFName);
+		Out->SetBoolField(TEXT("existsOnDisk"), !bNoLooseFile);
 
 		IAssetRegistry& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry")).Get();
 		TArray<FAssetData> PackageAssets;
 		Registry.GetAssetsByPackageName(PackageFName, PackageAssets, /*bIncludeOnlyOnDiskAssets*/ false);
 		Out->SetBoolField(TEXT("inRegistry"), PackageAssets.Num() > 0);
+
+		// Only report live package state if it's already in memory - deliberately does NOT force a load,
+		// so this stays safe to call on anything (loading arbitrary cooked packages is exactly what tends
+		// to crash a cooked editor).
+		UPackage* Package = FindPackage(nullptr, *PackageName);
+		TArray<UObject*> Objects;
+		if (Package)
+		{
+#if MIF_ENGINE_AT_LEAST(5, 8)
+			GetObjectsWithPackage(Package, Objects, EGetObjectsFlags::None);   // the bool overload is deprecated in 5.8
+#else
+			GetObjectsWithPackage(Package, Objects, /*bIncludeNestedObjects*/ false);
+#endif
+			Objects.RemoveAll([](const UObject* Obj) { return Obj == nullptr; });
+		}
+
+		// ORIGIN, by the same rule as every registry row in this file (RegistryRowOrigin), plus the one
+		// case only this endpoint meets: no file, no container, no loaded object and no registry row is
+		// NOWHERE. The first version kept "container" for a registry row with no file and no container,
+		// and find_assets' rows then disagreed with it about the same unsaved asset - so both say "memory"
+		// now. Measured on Probe53 against a session-only data layer.
+		const bool bAnything = !bNoLooseFile || Objects.Num() > 0 || PackageAssets.Num() > 0;
+		const TCHAR* Origin = RegistryRowOrigin(PackageFName);
+		if (!bAnything && FCString::Strcmp(Origin, TEXT("memory")) == 0) { Origin = TEXT("none"); }
+		Out->SetStringField(TEXT("origin"), Origin);
 
 		TArray<TSharedPtr<FJsonValue>> RegistryArr;
 		for (const FAssetData& Asset : PackageAssets)
@@ -568,20 +742,39 @@ namespace MifBridge
 			// them (rather than leaving two near-identical shapes) is the point of GAP 8: a caller
 			// should not need to know which endpoint produced a row to parse it.
 			Json->SetStringField(TEXT("package"), AssetPackageName);    // legacy-compatible: == packageName
-			Json->SetStringField(TEXT("origin"), bContainerOnly ? TEXT("container") : TEXT("loose"));
+			Json->SetStringField(TEXT("origin"), RegistryRowOrigin(Asset.PackageName));   // same rule as find_assets rows
 			Json->SetBoolField(TEXT("loaded"), Asset.IsAssetLoaded());
 			RegistryArr.Add(MakeShared<FJsonValueObject>(Json));
 		}
+		const int32 MatchedRegistry = RegistryArr.Num();
+		if (RowLimit > 0 && RegistryArr.Num() > RowLimit)
+		{
+			RegistryArr.SetNum(RowLimit);
+			Out->SetBoolField(TEXT("registryAssetsTruncated"), true);
+			Out->SetNumberField(TEXT("registryAssetsReturned"), RegistryArr.Num());
+		}
+		// NAMED AFTER THE ARRAY THEY DESCRIBE, because this response carries two of them and a bare
+		// `truncated` would not say which was cut - the same reason scene_info uses objectsTruncated.
+		Out->SetNumberField(TEXT("registryAssetCount"), MatchedRegistry);
 		Out->SetArrayField(TEXT("registryAssets"), RegistryArr);
 
-		// Only report live package state if it's already in memory - deliberately does NOT force a load,
-		// so this stays safe to call on anything (loading arbitrary cooked packages is exactly what tends
-		// to crash a cooked editor).
-		UPackage* Package = FindPackage(nullptr, *PackageName);
 		Out->SetBoolField(TEXT("loaded"), Package != nullptr);
 
 		if (Package)
 		{
+			// loaded:true on its own read as "the asset is here". A failed read of a missing path leaves
+			// an empty UPackage behind (StaticLoadObject creates the package before it finds nothing), so
+			// loaded flipped false -> true for a path nothing has ever written - measured on Probe53.
+			const bool bEmpty = Objects.Num() == 0 && PackageAssets.Num() == 0;
+			Out->SetBoolField(TEXT("emptyPackage"), bEmpty);
+			if (bEmpty)
+			{
+				Out->SetStringField(TEXT("emptyPackageNote"),
+					TEXT("this package is in memory with NOTHING in it and no registry row - no asset is here. "
+						 "It is what a failed read of this path leaves behind: loading a missing asset creates "
+						 "the package before it finds nothing. It lasts until the editor restarts."));
+			}
+
 			TSharedRef<FJsonObject> Flags = MakeShared<FJsonObject>();
 			Flags->SetBoolField(TEXT("cooked"), Package->HasAnyPackageFlags(PKG_Cooked));
 			Flags->SetBoolField(TEXT("filterEditorOnly"), Package->HasAnyPackageFlags(PKG_FilterEditorOnly));
@@ -589,12 +782,9 @@ namespace MifBridge
 			Flags->SetBoolField(TEXT("dirty"), Package->IsDirty());
 			Out->SetObjectField(TEXT("flags"), Flags);
 
-			TArray<UObject*> Objects;
-			GetObjectsWithPackage(Package, Objects, /*bIncludeNestedObjects*/ false);
 			TArray<TSharedPtr<FJsonValue>> ExportArr;
 			for (UObject* Obj : Objects)
 			{
-				if (!Obj) { continue; }
 				TSharedRef<FJsonObject> Json = MakeShared<FJsonObject>();
 				// GetPathName() IS the objectPath every other endpoint accepts, subobject separator
 				// and all. Emitting only `name` forced the caller to rebuild "<package>.<name>",
@@ -604,6 +794,19 @@ namespace MifBridge
 				Json->SetStringField(TEXT("class"), Obj->GetClass() ? Obj->GetClass()->GetPathName() : TEXT("<null>"));
 				ExportArr.Add(MakeShared<FJsonValueObject>(Json));
 			}
+			const int32 MatchedExports = ExportArr.Num();
+			if (RowLimit > 0 && ExportArr.Num() > RowLimit)
+			{
+				ExportArr.SetNum(RowLimit);
+				Out->SetBoolField(TEXT("exportsTruncated"), true);
+				Out->SetNumberField(TEXT("exportsReturned"), ExportArr.Num());
+				Out->SetStringField(TEXT("exportsTruncatedNote"), FString::Printf(
+					TEXT("%d object(s) are in memory in this package and %d were returned - raise limit, or ")
+					TEXT("ask about one of them by objectPath."), MatchedExports, ExportArr.Num()));
+			}
+			// The TRUE number in memory, whatever was returned. A caller reading exportCount to decide
+			// whether a package is empty must not be told "3" because they asked for three rows.
+			Out->SetNumberField(TEXT("exportCount"), MatchedExports);
 			Out->SetArrayField(TEXT("exports"), ExportArr);
 		}
 	}
@@ -1292,9 +1495,24 @@ namespace MifBridge
 		}
 
 		TArray<TSharedPtr<FJsonValue>> MixedArr;
+		// COUNT THEM ALL, SHOW FOUR. The cap was written as a bare 4 with no parameter and no total,
+		// so `mixedProxies` reported four rows whether four proxies disagreed or four hundred did -
+		// and unlike `sample` above, the name promises completeness. Same defect as `proxies` at the
+		// bottom of this function, two loops apart, and it survived the first sweep because a cap
+		// written as a literal has no accepted key for a key-driven audit to find.
+		//
+		// The two conditions are split so the count is taken BEFORE the cap: fused as
+		// `MixedArr.Num() >= 4 || Pair.Value.Num() < 2` there was nowhere to count that was not
+		// already short-circuited. Same rows out.
+		int32 MixedTotal = 0;
 		for (const TPair<FString, TSet<int32>>& Pair : ProxyBasePassCounts)
 		{
-			if (MixedArr.Num() >= 4 || Pair.Value.Num() < 2)
+			if (Pair.Value.Num() < 2)
+			{
+				continue;
+			}
+			++MixedTotal;
+			if (MixedArr.Num() >= 4)
 			{
 				continue;
 			}
@@ -1309,6 +1527,7 @@ namespace MifBridge
 			P->SetArrayField(TEXT("components"), Comps);
 			MixedArr.Add(MakeShared<FJsonValueObject>(P));
 		}
+		Out->SetNumberField(TEXT("mixedProxiesTotal"), MixedTotal);
 		Out->SetArrayField(TEXT("mixedProxies"), MixedArr);
 
 		TArray<TSharedPtr<FJsonValue>> ProxyArr;
@@ -1321,6 +1540,16 @@ namespace MifBridge
 			J->SetNumberField(TEXT("componentsWithBasePass"), ProxyHasBasePass.FindRef(Pair.Key));
 			ProxyArr.Add(MakeShared<FJsonValueObject>(J));
 		}
+		// HOW MANY THERE REALLY ARE. `proxies` stops at limit (default 40) and said nothing about
+		// it - so a landscape with 200 offending proxies reported 40 and looked like the whole
+		// answer. On a diagnostic whose purpose is measuring how widespread a fault is, a silent
+		// cap does not just lose rows, it changes the conclusion.
+		// THE TOTAL ALONE, deliberately - no companion bool. proxiesTotal > proxies.length is an
+		// unambiguous truncation signal, which is exactly what "found == limit" is NOT, and it
+		// matches what the sibling diagnose_landscape already does with proxyCount. A bool beside
+		// it was a field no caller asked for and no suite could assert - audit_consequence_fields
+		// caught it the same hour it was written.
+		Out->SetNumberField(TEXT("proxiesTotal"), ProxyNoBasePass.Num());
 		Out->SetArrayField(TEXT("proxies"), ProxyArr);
 	}
 
@@ -1430,11 +1659,12 @@ namespace MifBridge
 		TArray<TSharedPtr<FJsonValue>> Rows;
 		TArray<TSharedPtr<FJsonValue>> SkippedCooked;
 		int32 Scanned = 0;
+		bool bTruncated = false;
 
 		for (const FAssetData& Data : Assets)
 		{
 			++Scanned;
-			if (Rows.Num() >= Limit) { break; }
+			if (Rows.Num() >= Limit) { bTruncated = true; break; }
 			// A redirector in a container cannot be rewritten OR deleted - skip by name rather
 			// than attempting it and reporting a failure that was never possible.
 			if (IsCookedOrContainerPackage(FindPackage(nullptr, *Data.PackageName.ToString())))
@@ -1465,6 +1695,9 @@ namespace MifBridge
 		Out->SetNumberField(TEXT("scanned"), Scanned);
 		Out->SetArrayField(TEXT("redirectors"), Rows);
 		Out->SetNumberField(TEXT("found"), Rows.Num());
+		// EXPLICIT, not inferable. found == limit was the only previous signal, and that is the
+		// same value a complete answer of exactly `limit` rows produces.
+		Out->SetBoolField(TEXT("truncated"), bTruncated);
 		Out->SetArrayField(TEXT("skippedCooked"), SkippedCooked);
 		OutRows = Rows;
 		return true;
@@ -1667,8 +1900,11 @@ namespace MifBridge
 		Out->SetObjectField(TEXT("tags"), Tags);
 		Out->SetNumberField(TEXT("tagCount"), Count);
 
-		const bool bContainerOnly = IsContainerOnlyPackage(Data.PackageName);
-		Out->SetStringField(TEXT("origin"), bContainerOnly ? TEXT("container") : TEXT("loose"));
+		// The cooked-tags caveat only for a real container - RegistryRowOrigin. "No loose file" alone put
+		// it on a probe's session-only data layer, which was never cooked.
+		const TCHAR* RowOrigin = RegistryRowOrigin(Data.PackageName);
+		const bool bContainerOnly = FCString::Strcmp(RowOrigin, TEXT("container")) == 0;
+		Out->SetStringField(TEXT("origin"), RowOrigin);
 		Out->SetStringField(TEXT("loadedNote"),
 			TEXT("nothing was loaded to answer this - these values come from the asset registry, "
 				 "which is why it is safe and fast on cooked content."));
@@ -1734,6 +1970,46 @@ namespace MifBridge
 	#define MIF_COLL_FETCH(E) E = Collections.GetLastError();
 #endif
 
+	// THE WHOLE SET, not the asset half. This is the fix for a false negative on a durable write.
+	//
+	// The engine splits a collection's contents THREE ways and we were reading the wrong third:
+	//
+	//   FCollection::GetAssetsInCollection    skips  every path whose package starts /Script/
+	//   FCollection::GetClassesInCollection   keeps  exactly those, and nothing else
+	//   FCollection::GetObjectsInCollection   keeps  the whole set
+	//
+	// (5.3/5.4/5.5 Collection.cpp:467,481; 5.6/5.7 :526,540 - same structure on every one.)
+	//
+	// AddToCollection has NO such filter, so a /Script/ class path is accepted, added to ObjectSet
+	// and persisted to the .collection file - and then every read we did could not see it. The
+	// counts undercounted, which is annoying; and MifCollectionMembership decided SUCCESS from the
+	// same filtered set, which is not. It answered
+	//
+	//     ok:false  "0 of 1 path(s) are in the collection afterwards"
+	//
+	// for a write the engine performed and saved. Measured on the 5.7 probe as
+	// {"ok":true,"assetsAdded":1,"assetCount":0} - the write reported one added and the read
+	// returned zero, both correctly.
+	//
+	// Class paths are not exotic: the Content Browser's C++ class collections are exactly this, and
+	// on 5.5+ find_assets hands one back as row 0 (UVerseClass's CDO reports IsAsset() true from a
+	// /Script/ package), so anything enumerating the registry can reach one by accident.
+	//
+	// NO VERSION GUARD NEEDED, which is why this is a one-word change at each site: the identical
+	// signature is on ICollectionManager 5.3/5.4/5.5 (:57, :57, :69) and ICollectionContainer
+	// 5.6/5.7 (:84), so MIF_COLLECTIONS() already resolves it. The returned bool means the same
+	// thing too - both set their found-flag when AvailableCollections->Find succeeds, NOT when
+	// paths come back (CollectionManager.cpp:733-737 vs :800-802) - so the existence checks below
+	// keep working unchanged.
+	//
+	// The engine's split is still REPORTED, as `assets` and `classes`. It is a real distinction
+	// worth seeing; it was just never the right thing to COUNT.
+	static bool MifCollectionObjects(FName Name, ECollectionShareType::Type Share,
+									 TArray<FSoftObjectPath>& Out)
+	{
+		return MIF_COLLECTIONS().GetObjectsInCollection(Name, Share, Out);
+	}
+
 	static bool MifParseShareType(const FString& In, ECollectionShareType::Type& Out, FString& OutErr)
 	{
 		const FString S = In.IsEmpty() ? TEXT("local") : In.ToLower();
@@ -1785,12 +2061,19 @@ namespace MifBridge
 		for (const FCollectionNameType& C : All)
 		{
 			if (bFilter && C.Type != Want) { continue; }
+			TArray<FSoftObjectPath> Objects;
+			MifCollectionObjects(C.Name, C.Type, Objects);
 			TArray<FSoftObjectPath> Assets;
 			Collections.GetAssetsInCollection(C.Name, C.Type, Assets);
 			TSharedRef<FJsonObject> J = MakeShared<FJsonObject>();
 			J->SetStringField(TEXT("name"), C.Name.ToString());
 			J->SetStringField(TEXT("shareType"), MifShareTypeName(C.Type));
-			J->SetNumberField(TEXT("assetCount"), Assets.Num());
+			J->SetNumberField(TEXT("assetCount"), Objects.Num());
+			// Only when the two disagree, so the common case stays quiet and the odd one is loud.
+			if (Assets.Num() != Objects.Num())
+			{
+				J->SetNumberField(TEXT("classCount"), Objects.Num() - Assets.Num());
+			}
 			Rows.Add(MakeShared<FJsonValueObject>(J));
 		}
 		Out->SetArrayField(TEXT("collections"), Rows);
@@ -1821,7 +2104,7 @@ namespace MifBridge
 
 		auto& Collections = MIF_COLLECTIONS();
 		TArray<FSoftObjectPath> Assets;
-		if (!Collections.GetAssetsInCollection(FName(*Name), Share, Assets))
+		if (!MifCollectionObjects(FName(*Name), Share, Assets))
 		{
 			TArray<FName> Names;
 			Collections.GetCollectionNames(Share, Names);
@@ -1835,15 +2118,41 @@ namespace MifBridge
 			return;
 		}
 
+		// `assets` IS EVERY PATH IN THE COLLECTION. What you put in is what you get back.
+		//
+		// The first version of this fix kept `assets` as the engine's filtered "asset half" and
+		// added the classes beside it - which is a faithful description of the ENGINE's API and
+		// the wrong answer here. It would have left the single field callers read most reporting
+		// [] for a collection holding one thing, which is the exact trap this whole change exists
+		// to remove, preserved in miniature. The asset/class split is an implementation detail of
+		// ICollectionManager, not a promise this bridge ever made.
+		//
+		// `classes` therefore ANNOTATES rather than partitions: it names which of the returned
+		// paths are C++ class paths, for a caller that cares. Nothing is hidden by omitting it.
 		TArray<TSharedPtr<FJsonValue>> Rows;
+		TArray<TSharedPtr<FJsonValue>> ClassRows;
 		for (const FSoftObjectPath& P : Assets)
 		{
 			Rows.Add(MakeShared<FJsonValueString>(P.ToString()));
+			if (P.GetLongPackageName().StartsWith(TEXT("/Script/")))
+			{
+				ClassRows.Add(MakeShared<FJsonValueString>(P.ToString()));
+			}
 		}
 		Out->SetStringField(TEXT("name"), Name);
 		Out->SetStringField(TEXT("shareType"), MifShareTypeName(Share));
 		Out->SetArrayField(TEXT("assets"), Rows);
-		Out->SetNumberField(TEXT("assetCount"), Rows.Num());
+		Out->SetNumberField(TEXT("assetCount"), Assets.Num());
+		if (ClassRows.Num() > 0)
+		{
+			Out->SetArrayField(TEXT("classes"), ClassRows);
+			Out->SetNumberField(TEXT("classCount"), ClassRows.Num());
+			Out->SetStringField(TEXT("classNote"),
+				TEXT("some of these are C++ CLASS paths rather than asset paths - the Content "
+					 "Browser's class collections are exactly this. They are listed in `assets` "
+					 "like everything else and named here as well. The engine splits the two on "
+					 "read; this endpoint does not, because a collection is one set."));
+		}
 		Out->SetStringField(TEXT("note"),
 			TEXT("a collection stores SOFT OBJECT PATHS and never loads the assets, so it can hold "
 				 "cooked container content that most write endpoints would refuse to touch - and an "
@@ -1906,7 +2215,7 @@ namespace MifBridge
 
 		// READ BACK, because CreateCollection returns a bool and nothing about the result.
 		TArray<FSoftObjectPath> Now;
-		Collections.GetAssetsInCollection(FName(*Name), Share, Now);
+		MifCollectionObjects(FName(*Name), Share, Now);
 		Out->SetNumberField(TEXT("assetCount"), Now.Num());
 	}
 
@@ -1930,7 +2239,7 @@ namespace MifBridge
 
 		auto& Collections = MIF_COLLECTIONS();
 		TArray<FSoftObjectPath> Before;
-		if (!Collections.GetAssetsInCollection(FName(*Name), Share, Before))
+		if (!MifCollectionObjects(FName(*Name), Share, Before))
 		{
 			Fail(Out, FString::Printf(
 				TEXT("no %s collection named '%s'. create_collection makes one. NOTHING was "
@@ -1960,7 +2269,7 @@ namespace MifBridge
 		MIF_COLL_FETCH(CollErr)
 
 		TArray<FSoftObjectPath> After;
-		Collections.GetAssetsInCollection(FName(*Name), Share, After);
+		MifCollectionObjects(FName(*Name), Share, After);
 
 		// MEASURED FROM THE COLLECTION, not from the engine's OutNumAdded. That out-parameter does
 		// not reliably reflect what happened - a live add that moved the count from 1 to 2 reported
@@ -2012,7 +2321,12 @@ namespace MifBridge
 	{
 		if (RejectUnknownParams(In, Out,
 			{ TEXT("name"), TEXT("shareType"), TEXT("paths"), TEXT("assets") },
-			TEXT("name; shareType (default local); paths[] (alias assets)"), {}))
+			TEXT("name; shareType (default local); paths[] (alias assets)"),
+			{ { TEXT("collection"), TEXT("spelt name") },
+			  { TEXT("path"), TEXT("spelt paths (alias assets), and it is an ARRAY even for one asset") },
+			  { TEXT("asset"), TEXT("spelt paths (alias assets), and it is an ARRAY even for one asset") },
+			  { TEXT("share"), TEXT("spelt shareType: local (the default), private, or shared - and shared goes through revision control, so it FAILS on a project with no provider") },
+			  { TEXT("create"), TEXT("create_collection makes a collection; this adds assets to one that exists") } }))
 		{
 			return;
 		}
@@ -2024,7 +2338,13 @@ namespace MifBridge
 	{
 		if (RejectUnknownParams(In, Out,
 			{ TEXT("name"), TEXT("shareType"), TEXT("paths"), TEXT("assets") },
-			TEXT("name; shareType (default local); paths[] (alias assets)"), {}))
+			TEXT("name; shareType (default local); paths[] (alias assets)"),
+			{ { TEXT("collection"), TEXT("spelt name") },
+			  { TEXT("path"), TEXT("spelt paths (alias assets), and it is an ARRAY even for one asset") },
+			  { TEXT("asset"), TEXT("spelt paths (alias assets), and it is an ARRAY even for one asset") },
+			  { TEXT("share"), TEXT("spelt shareType: local (the default), private, or shared") },
+			  { TEXT("all"), TEXT("name the paths to remove; destroy_collection is what deletes the collection itself") },
+			  { TEXT("confirm"), TEXT("this one takes no confirmation - destroy_collection is the one that requires confirm:true") } }))
 		{
 			return;
 		}
@@ -2036,7 +2356,11 @@ namespace MifBridge
 	{
 		if (RejectUnknownParams(In, Out,
 			{ TEXT("name"), TEXT("shareType"), TEXT("confirm") },
-			TEXT("name; shareType (default local); confirm:true"), {}))
+			TEXT("name; shareType (default local); confirm:true"),
+			{ { TEXT("collection"), TEXT("spelt name") },
+			  { TEXT("force"), TEXT("the parameter is confirm, and it must be true") },
+			  { TEXT("share"), TEXT("spelt shareType: local (the default), private, or shared") },
+			  { TEXT("paths"), TEXT("this destroys the COLLECTION; remove_from_collection is what takes paths out of one") } }))
 		{
 			return;
 		}
@@ -2048,7 +2372,7 @@ namespace MifBridge
 
 		auto& Collections = MIF_COLLECTIONS();
 		TArray<FSoftObjectPath> Assets;
-		if (!Collections.GetAssetsInCollection(FName(*Name), Share, Assets))
+		if (!MifCollectionObjects(FName(*Name), Share, Assets))
 		{
 			Fail(Out, FString::Printf(
 				TEXT("no %s collection named '%s'. NOTHING was destroyed."),
@@ -2073,7 +2397,7 @@ namespace MifBridge
 		}
 		// READ BACK: DestroyCollection returns a bool, and gone-ness is the postcondition.
 		TArray<FSoftObjectPath> Check;
-		const bool bStillThere = Collections.GetAssetsInCollection(FName(*Name), Share, Check);
+		const bool bStillThere = MifCollectionObjects(FName(*Name), Share, Check);
 		Out->SetStringField(TEXT("name"), Name);
 		Out->SetStringField(TEXT("shareType"), MifShareTypeName(Share));
 		Out->SetBoolField(TEXT("destroyed"), !bStillThere);

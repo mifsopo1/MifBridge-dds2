@@ -24,6 +24,11 @@
 > the UE plugin, all 453 endpoints, the MCP server and the full Blender addon are intact, and the
 > engine-version guards in the C++ are untouched (they already resolve to the 5.3 path on 5.3.2).
 >
+> **One thing here is NEWER than v0.9.0.** `MifBridgeCooked.cpp` — the cooked-editor module, the part
+> DDS2 modding leans on hardest — is taken at its current state rather than as it stood at v0.9.0, so
+> the cooked-editor fixes made since are included. It is self-contained and needs nothing else from
+> the newer tree. Everything else in this snapshot is v0.9.0 as published.
+>
 > Development continues in a private repository. This snapshot remains MIT under the terms in
 > [`LICENSE`](LICENSE); third-party notices are in [`NOTICE.md`](NOTICE.md).
 
