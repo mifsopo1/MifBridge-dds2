@@ -9,6 +9,8 @@
 <!-- MIFBRIDGE-VERSION-LINE -->
 `v0.9.0-dds2` &nbsp;·&nbsp; 🎮 **UE 5.3.2 — DDS2 cooked editor** &nbsp;·&nbsp; 🎨 **Blender 3.6–5.0** &nbsp;·&nbsp; 🔌 **453 UE endpoints** &nbsp;·&nbsp; 🧱 **151 Blender ops** &nbsp;·&nbsp; 🧰 **621 MCP tools** &nbsp;·&nbsp; 🧪 **180 test suites**
 
+<a href="https://ccgather.com/leaderboard?u=mifsopo1"><img alt="CCgather: #9 worldwide, December 2026" src="https://img.shields.io/badge/CCgather-%239%20worldwide%20%C2%B7%20Dec%202026-7C4DEB?style=flat-square&labelColor=1a1038"></a>
+
 </div>
 
 ---
